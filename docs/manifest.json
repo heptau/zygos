@@ -1,0 +1,13 @@
+{
+	"name": "Zygos",
+	"short_name": "Zygos",
+	"description": "A local monitor of Bluetooth smart scales with import and export for AI agents.",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#11151b",
+	"theme_color": "#1f6feb",
+	"icons": [
+		{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+		{ "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" }
+	]
+}

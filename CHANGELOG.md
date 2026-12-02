@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to Zygos are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [Unreleased]
+
+### Added
+- First public version. A local app for macOS (sandboxed, signed) that listens to Bluetooth Low Energy broadcasts of smart scales and keeps your measurements on your computer. No account, no cloud, no telemetry.
+- Raw measurements only in a local SQLite database; BMI, body composition, BMR and the ideal weight are always calculated on the fly from the raw data, the person's profile and the (interpolated) height.
+- Several people in a household: automatic assignment by weight history, a queue for measurements nobody could be assigned to, one-click correction of an assignment.
+- Several scales with per-scale calibration (offset and scale factor) applied at runtime; calibration from a known weight; new scales wait for your approval.
+- The menu bar icon can be switched off in Settings.
+- Menu bar item with the number of measurements waiting for an owner, system notifications about new measurements and unrecognised weighings, and an optional start at login (macOS).
+- Height-for-age percentile (WHO, measured heights of children and teenagers) in the overview and the export, and the usual range of height for the age and sex (WHO 3rd-97th percentile) with an "in / below / above the usual range" tag on the overview card, a band in the height chart and a line in the export.
+- Dashed line of the typical weight and BMI for the age and sex (WHO reference for children, BMI 22 for adults) with a shaded usual range (5th-95th percentile; BMI 18.5-25 for adults) in the weight and BMI charts.
+- Import of the history export of the OKOK app (.xlsx): date, time and weight; GUI file dialog, `zygos import --format okok` (auto-detected).
+- Tags and a note on measurements (after workout, after a meal, evening, clothed, carrying something, ill, holiday): edited in the overview and the queue, importable, shown to AI agents in the export.
+- Automatic daily backup of the database into a folder you choose (the newest 7 copies are kept); without a folder nothing is backed up.
+- Settings: light, dark or automatic theme; an option to show items that have no data (hidden by default); orange instead of yellow for warnings.
+- `INDEX.md` in the export folder: every person with the time of the last measurement, so an agent sees at a glance who was weighed lately.
+- Height history with estimates between records and for children (recognised from the date of birth), based on the WHO growth references; BMI-for-age percentile for children 5-19 years.
+- More scale drivers, all provisional until tried on real scales: Xiaomi Mi Smart Scale 1/2; Xiaomi S200 / S400 / S400 Pro (encrypted broadcasts: enter the bindkey and MAC address of the scale under Scales & calibration); scales Zygos connects to over Bluetooth: Renpho / QN / Lefu and Bluetooth-standard scales (Beurer, Sanitas).
+- Driver for the older Beurer / Sanitas scales (BF 700 / 710 / 800, Sanitas SBF 70, Silvercrest SBF 75): Zygos connects, registers its own user on the scale and takes the weight and impedance. Provisional until tried on a real scale.
+- Driver for the Xiaomi Mi Body Composition Scale 2 (XMTZC05HM, "MIBFS"): weight and impedance from its unencrypted broadcast (service data 0x181B), so body composition is computed when you stand on it barefoot. Provisional until tried on a real scale.
+- Charts of weight, BMI, body fat, muscle and height (with the WHO median curve), light and dark theme, Czech and English interface.
+- Import of older data from any source (JSON or CSV; `zygos import`), manual entry, and an MCP server (`zygos mcp`) so that an AI agent can convert and import data for you; import only ever adds.
+- Optional Markdown export for AI agents: one file per person in a folder you choose, rewritten only for the people whose data changed.
+- Drivers for OKOK / Chipsea broadcast scales (families C0 and V20, weight only). **Provisional**: based on public reverse-engineering, not yet verified on a real scale.
+- Diagnostics view and `zygos sniff` to capture the packets of a scale that is not recognised yet.

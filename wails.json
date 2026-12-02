@@ -1,0 +1,12 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Zygos",
+  "outputfilename": "Zygos",
+  "author": { "name": "Zbyněk Vanžura" },
+  "info": {
+    "productName": "Zygos",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright (c) 2026 Zbyněk Vanžura",
+    "comments": "Local BLE smart-scale monitor"
+  }
+}

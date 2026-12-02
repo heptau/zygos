@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  App Sandbox entitlements for the Zygos executable and .app bundle.
+  network.client is here only because WKWebView needs it: without it WebKit's
+  WebContent and Networking processes crash and the window stays empty (verified).
+  Zygos itself opens no connections, serves no HTTP and has no network.server.
+   - network.client: required by WKWebView, see above; nothing connects out.
+   - app-sandbox: App Store requirement, limits what the app can touch.
+   - device.bluetooth: CoreBluetooth scanning inside the sandbox.
+   - files.user-selected.read-write: native folder/file pickers (export folder, backups).
+   - files.bookmarks.app-scope: keep access to the picked export folder across launches.
+   - cs.allow-jit: without it WKWebView's WebContent process fails and the window stays blank
+     (learned in OmniDB).
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.device.bluetooth</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+</dict>
+</plist>

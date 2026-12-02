@@ -1,0 +1,7 @@
+/build/bin/
+/build/Zygos.app
+/build/dist/
+/frontend/wailsjs/
+.DS_Store
+*.test
+/build/release-notes.md

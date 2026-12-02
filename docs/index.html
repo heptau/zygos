@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Zygos – your smart scale's data, kept on your computer</title>
+	<meta name="description" content="Zygos listens to the Bluetooth broadcasts of your smart scale, keeps the raw measurements locally and shows weight, body composition and children's growth for the whole household. No account, no cloud." />
+	<meta name="application-name" content="Zygos" />
+	<meta name="author" content="Zbyněk Vanžura" />
+	<meta name="keywords" content="Zygos,smart scale,Bluetooth,BLE,body composition,BMI,OKOK,Chipsea,macOS,MCP,AI agents" />
+	<meta name="robots" content="index, follow" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-title" content="Zygos" />
+	<meta name="theme-color" content="#1f6feb" />
+	<meta name="color-scheme" content="light dark" />
+
+	<meta property="og:image" content="https://zygos.80.cz/og-image.png" />
+	<meta property="og:url" content="https://zygos.80.cz/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="Zygos – your smart scale's data, kept on your computer" />
+	<meta property="og:description" content="Zygos listens to the Bluetooth broadcasts of your smart scale, keeps the raw measurements locally and shows weight, body composition and children's growth for the whole household. No account, no cloud." />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Zygos – your smart scale's data, kept on your computer" />
+	<meta name="twitter:description" content="Zygos listens to the Bluetooth broadcasts of your smart scale, keeps the raw measurements locally and shows weight, body composition and children's growth for the whole household. No account, no cloud." />
+	<meta name="twitter:image" content="https://zygos.80.cz/og-image.png" />
+
+	<link rel="canonical" href="https://zygos.80.cz/" />
+
+	<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "SoftwareApplication",
+			"name": "Zygos",
+			"operatingSystem": "macOS",
+			"applicationCategory": "HealthApplication",
+			"description": "A local monitor of Bluetooth smart scales with import and export for AI agents.",
+			"softwareVersion": "0.1.0",
+			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+			"author": { "@type": "Person", "name": "Zbyněk Vanžura", "url": "https://www.80.cz/" }
+		}
+	</script>
+
+	<link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+	<link rel="apple-touch-icon" href="apple-icon.png" />
+	<link rel="manifest" href="manifest.json" />
+	<link rel="stylesheet" href="style.css" />
+
+	<script>
+		(function(){try{
+			var t=localStorage.getItem('zygos_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);
+			var l=localStorage.getItem('zygos_lang');if(!l||l==='auto'){var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var s=String(n[i]).split('-')[0].toLowerCase();if(['cs','en'].indexOf(s)!==-1){l=s;break;}}}
+			if(!l||l==='auto')l='en';document.documentElement.setAttribute('lang',l);
+		}catch(e){}})();
+	</script>
+</head>
+<body>
+	<div class="container">
+		<header>
+			<a href="#top" class="logo" aria-label="Zygos">
+				<img src="favicon.png" width="28" height="28" alt="" class="logo-icon" />
+				<span>Zygos</span>
+			</a>
+			<nav class="main-nav" aria-label="Main">
+				<a href="#features" data-t="nav.features">Features</a>
+				<a href="#download" data-t="nav.download">Download</a>
+				<a href="#docs" data-t="nav.docs">Documentation</a>
+				<a href="#import" data-t="nav.import">Import &amp; AI</a>
+				<a href="#devices" data-t="nav.devices">Devices</a>
+			</nav>
+			<div class="nav-links">
+				<a class="nav-icon-link nav-heart" href="https://github.com/sponsors/heptau" target="_blank" rel="noopener noreferrer" aria-label="Sponsor" title="Sponsor" data-t-title="header.sponsor">
+					<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-.87-.6-2.02-1.44C6.1 16.9 2 13.5 2 9.5c0-2.8 2.2-5 5-5 1.6 0 3.15.75 4.13 1.94L12 7.5l.87-1.06C13.85 5.25 15.4 4.5 17 4.5c2.8 0 5 2.2 5 5 0 4-4.1 7.4-7.98 10.06C12.87 20.4 12 21 12 21z"/></svg>
+				</a>
+				<a class="nav-icon-link nav-star" href="https://github.com/heptau/zygos" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Star on GitHub" data-t-title="header.star">
+					<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+				</a>
+				<div class="lang-dropdown">
+					<button class="lang-trigger" aria-label="Change language" title="Change language" data-t-title="header.lang" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="10"/>
+							<line x1="2" y1="12" x2="22" y2="12"/>
+							<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+						</svg>
+					</button>
+					<div class="dropdown-menu lang-menu">
+						<button class="dropdown-option lang-option" data-lang-value="auto"><span class="option-label">🌐 Auto</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="cs"><span class="option-label">🇨🇿 Čeština</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="en"><span class="option-label">🇬🇧 English</span></button>
+					</div>
+				</div>
+				<div class="theme-dropdown">
+					<button class="theme-trigger" aria-label="Change theme" title="Change theme" data-t-title="header.theme" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+							<path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18V4c4.42 0 8 3.58 8 8s-3.58 8-8 8z"/>
+						</svg>
+					</button>
+					<div class="dropdown-menu theme-menu">
+						<button class="dropdown-option theme-option" data-theme-value="auto"><span class="option-label" data-t="theme.auto">🖥️ Auto</span></button>
+						<button class="dropdown-option theme-option" data-theme-value="light"><span class="option-label" data-t="theme.light">☀️ Light</span></button>
+						<button class="dropdown-option theme-option" data-theme-value="dark"><span class="option-label" data-t="theme.dark">🌙 Dark</span></button>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<main id="top">
+			<section class="hero">
+			<div class="badge" data-t="hero.badge">🔒 Local · Private · macOS</div>
+			<h1 class="hero-title"><span class="title-accent">Zygos</span></h1>
+			<p class="hero-sub" data-t="hero.subtitle">Your scale's data stay on your computer</p>
+			<p class="hero-desc" data-t="hero.description">Zygos listens to the Bluetooth broadcasts of your smart scale, keeps the raw measurements in a local database and turns them into charts of weight, body composition and growth, for the whole household. No account, no cloud, no tracking.</p>
+			<div class="cta-group"><a class="btn btn-primary" data-t="hero.download_btn" href="#download">Download ↓</a><a class="btn btn-secondary" data-t="hero.github_btn" href="https://github.com/heptau/zygos" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
+			<div class="shot"><img data-img="overview" data-t-alt="alt.overview" src="assets/img/overview-en.webp" alt="Zygos overview with charts of weight, BMI, body fat and height" width="1280" height="1180" loading="lazy"></div>
+			</section>
+			<div class="note" data-t="status.text"><strong>Status:</strong> version 0.1.0 for macOS. Only weighing on OKOK / Chipsea scales has been <strong>verified on a real scale</strong>. Support for all other scales is <strong>prepared but untested</strong> and may need fixes &ndash; see <a href="#devices">Devices</a>.</div>
+			<section id="features">
+			<h2 data-t="features.title">What Zygos does</h2>
+			<div class="cards">
+			<div class="card"><h3 data-t="features.private.title">Private by design</h3><p data-t="features.private.text">Everything is stored in a database on your Mac. There is no account, no server and no analytics; Zygos does not connect to anything. The app runs in the macOS sandbox.</p></div>
+			<div class="card"><h3 data-t="features.raw.title">Raw data, calculated on the fly</h3><p data-t="features.raw.text">Only what the scale measured is stored. BMI, body fat, muscle, water and more are calculated when shown, from the raw data, the person's profile and height &ndash; so a better formula improves your whole history, not just new measurements.</p></div>
+			<div class="card"><h3 data-t="features.household.title">The whole household</h3><p data-t="features.household.text">Zygos recognises who stepped on the scale from everyone's usual weight. Measurements it is unsure about wait in a queue, and correcting an assignment is one click.</p></div>
+			<div class="card"><h3 data-t="features.scales.title">Several scales, one truth</h3><p data-t="features.scales.text">Every scale can be calibrated (offset and scale factor), so the bathroom scale and the bedroom scale agree. Raw readings are never changed.</p></div>
+			<div class="card"><h3 data-t="features.children.title">Made for children too</h3><p data-t="features.children.text">Heights are interpolated and estimated from the WHO growth references. Children get the BMI-for-age percentile and a growth curve to compare with.</p></div>
+			<div class="card"><h3 data-t="features.ai.title">Ready for AI agents</h3><p data-t="features.ai.text">Optionally keep a Markdown file per person in a folder you choose, and let an AI agent bring in data from any old app through the built-in MCP server. Import only ever adds.</p></div>
+			</div>
+			<div class="gallery">
+			<figure><img data-img="queue" data-t-alt="alt.queue" src="assets/img/unassigned-en.webp" alt="Queue of unassigned measurements with a suggested person" width="1280" height="640" loading="lazy"><figcaption data-t="gallery.queue">Measurements Zygos could not assign wait in a queue, with a suggestion who it may be.</figcaption></figure>
+			<figure><img data-img="scales" data-t-alt="alt.scales" src="assets/img/scales-en.webp" alt="Scales and calibration" width="1280" height="820" loading="lazy"><figcaption data-t="gallery.scales">Scales and their calibration. A new scale records nothing until you approve it.</figcaption></figure>
+			</div></section>
+			<section class="card" id="download">
+			<h2 data-t="download.title">Download</h2>
+			<p class="lead" data-t="download.lead">Zygos 0.1.0 for macOS 13 (Ventura) or newer, on Apple Silicon and Intel.</p>
+			<h3 data-t="download.brew_title">With Homebrew</h3>
+			<pre class="code "><code>brew install --cask heptau/tap/zygos</code></pre>
+			<p data-t="download.brew_text">This also installs the command line tool as <code>zygos</code> (import, persons, MCP server, sniffing &ndash; see <a href="#import">Import &amp; AI</a>). To update: <code>brew upgrade --cask zygos</code>.</p>
+			<h3 data-t="download.github_title">From GitHub</h3>
+			<p data-t="download.github_text">Download <code>Zygos-macOS-arm64.zip</code> (Apple Silicon) or <code>Zygos-macOS-x64.zip</code> (Intel) from <a href="https://github.com/heptau/zygos/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, unzip it and move <code>Zygos.app</code> to Applications. <code>checksums.txt</code> in the release has the SHA-256 sums:</p>
+			<pre class="code "><code>shasum -a 256 -c checksums.txt --ignore-missing</code></pre>
+			<h3 data-t="download.first_title">First start</h3>
+			<ol><li data-t="download.first.1">Zygos is signed with a local certificate and <strong>not notarized</strong>, so macOS may refuse the first launch of a downloaded copy. Right-click the app and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/Zygos.app</code>. The Homebrew cask does this for you.</li><li data-t="download.first.2">macOS asks to allow <strong>Bluetooth</strong>. Allow it: it is how Zygos hears the scale. If you decline, Zygos shows &ldquo;Bluetooth permission is missing&rdquo; in its status bar and the Privacy settings of macOS has the switch.</li><li data-t="download.first.3">Add the people of your household and, if you can, their heights (see <a href="#docs">Documentation</a>). Then step on the scale: it appears under Scales &amp; calibration and waits for your approval.</li></ol>
+			<p data-t="download.running">Zygos records only while it runs. Closing the window keeps it running in the background; quit it with <kbd>&#8984;Q</kbd> to stop.</p>
+			<h3 data-t="download.data_title">Where your data are</h3>
+			<p data-t="download.data_text">The app is sandboxed, so its database lives in the app's container: <code>~/Library/Containers/cz.80.zygos/Data/Library/Application Support/Zygos/scale.db</code>. Back it up from Settings &rarr; Back up the database. Nothing leaves your Mac unless you choose an export folder yourself.</p>
+			<h3 data-t="download.uninstall_title">Uninstall</h3>
+			<pre class="code "><code>brew uninstall --cask zygos          # keeps your data
+brew uninstall --zap --cask zygos    # removes the data too</code></pre>
+			<p data-t="download.other"><strong>Other systems:</strong> the code is written to run on Linux and Windows as well, but no builds are published yet.</p>
+			</section>
+			<section class="card" id="docs">
+			<h2 data-t="docs.title">Documentation</h2>
+			<h3 data-t="docs.start_title">Getting started</h3>
+			<ol><li data-t="docs.start.1"><strong>People &amp; height.</strong> Add each person: name, sex, date of birth. Children are recognised from the date of birth. Add a height (and later more of them) &ndash; BMI and body composition need it. Without any height record Zygos uses the average height of the WHO reference for the age and sex and marks it as an estimate.</li><li data-t="docs.start.2"><strong>Scales &amp; calibration.</strong> Step on the scale. A recognised scale shows up as new and records nothing until you press Approve &ndash; so you never record your neighbour's scale.</li><li data-t="docs.start.3"><strong>Step on the scale again.</strong> The measurement appears, assigned to you if Zygos recognised your weight, otherwise in <em>Unassigned</em>.</li></ol>
+			<p data-t="docs.testhint">Without a scale at hand, <em>Add test measurement</em> in the status bar adds a measurement as if the scale had sent it.</p>
+			<h3 data-t="docs.match_title">Who stepped on the scale?</h3>
+			<p data-t="docs.match_text">For every person Zygos takes their <em>usual weight</em>: the median of their last up to three measurements of the last 30 days (or their last measurement if there is none that recent). A person fits if the new weight is within <code>tolerance + min(days since their last measurement &times; 0.05&nbsp;kg, 2&nbsp;kg)</code> of it; the tolerance is set per person (2.5&nbsp;kg by default). Zygos assigns the measurement automatically only if exactly one person fits <em>and</em> everyone else is at least 1.5&nbsp;kg farther away (Settings &rarr; Matching). Otherwise the measurement waits in <em>Unassigned</em>, with a hint such as &ldquo;Probably Jan: 0.8&nbsp;kg from their usual weight&rdquo;.</p>
+			<p data-t="docs.queue_text">An assignment can be changed at any time from the table on the Overview. <em>Ignore</em> keeps a measurement but counts it for nobody (a visitor); it can be assigned later. Your decisions are never overwritten by automatic matching. <em>Match again</em> runs the matcher over the queue, for example after you added a person.</p>
+			<h3 data-t="docs.calib_title">Several scales and calibration</h3>
+			<p data-t="docs.calib_text">Scales differ by a few hundred grams. Each scale has an <strong>offset</strong> and a <strong>scale factor</strong>:</p>
+			<pre class="code "><code>corrected weight = raw weight × scale factor + offset</code></pre>
+			<p data-t="docs.calib_text2">Zygos always stores the raw weight. The corrected weight is used for the matching, the charts, BMI and everything else &ndash; and when you change a calibration, all history is recalculated at once. <em>Calibrate from a known weight</em> sets the offset so that the scale's latest reading becomes the true weight you enter (hold a known weight, or a person you weighed on a reference scale).</p>
+			<h3 data-t="docs.height_title">Heights and estimates</h3>
+			<p data-t="docs.height_text">A height record within 3 days of a measurement is used as <em>measured</em>. Other days are <em>estimated</em> and marked with <code>~</code>: between two records Zygos interpolates the child's position against the WHO curve (so growth follows its normal shape), after the last record a growing child keeps that position, fading slightly towards the average, and never gets shorter than the last measurement. Adults keep their last height. The height chart shows measured points, the estimate and the WHO median (dashed) for comparison. The reference is the WHO growth standard (0&ndash;5 years) and growth reference (5&ndash;19 years), not a national one.</p>
+			<h3 data-t="docs.derived_title">Derived values and how far to trust them</h3>
+			<p data-t="docs.derived_text">Weight is measured; everything else is an estimate from published equations and will differ from the app of your scale's vendor:</p>
+			<div class="table-wrap"><table><thead><tr><th data-t="docs.table.h0">Value</th><th data-t="docs.table.h1">Method</th></tr></thead><tbody><tr><td data-t="docs.table.r0c0">BMI, ideal weight</td><td data-t="docs.table.r0c1">kg/m&sup2;; ideal weight is BMI&nbsp;22 for adults and the WHO median BMI for the age for children</td></tr><tr><td data-t="docs.table.r1c0">BMI-for-age percentile and z-score</td><td data-t="docs.table.r1c1">WHO growth reference, children 5&ndash;19 years</td></tr><tr><td data-t="docs.table.r2c0">Lean mass, body fat</td><td data-t="docs.table.r2c1">from impedance: Sun et al. 2003 (age 12 and over)</td></tr><tr><td data-t="docs.table.r3c0">Skeletal muscle</td><td data-t="docs.table.r3c1">from impedance: Janssen et al. 2000 (adults)</td></tr><tr><td data-t="docs.table.r4c0">Water, protein, bone</td><td data-t="docs.table.r4c1">fractions of the lean mass (water 73.2&nbsp;%; bone is a rough constant)</td></tr><tr><td data-t="docs.table.r5c0">Basal metabolic rate</td><td data-t="docs.table.r5c1">Mifflin&ndash;St&nbsp;Jeor (adults), Schofield (under 18)</td></tr></tbody></table></div>
+			<p data-t="docs.derived_text2">Visceral fat and &ldquo;metabolic age&rdquo; are not calculated: there is no public, validated equation for them. An implausible impedance (dry feet, socks) gives no body composition at all rather than a wrong one. <strong>If the height is estimated, BMI and body composition are only indicative</strong>; body composition is best read as a trend over time. Many scales do not send an impedance in their broadcast; without it only BMI, ideal weight and BMR are available (see <a href="#devices">Devices</a>).</p>
+			<h3 data-t="docs.export_title">Export for AI agents</h3>
+			<p data-t="docs.export_text">Settings &rarr; Export for AI agents: choose a folder and Zygos keeps one Markdown file per person there (<code>jan.md</code>), always in English, plus an <code>AGENTS.md</code> that explains the columns. A file contains the profile, the current state with 30- and 90-day trends, the height history and the whole measurement history with calibrated weights (<code>81.4 (raw 81.9)</code>), estimated heights marked <code>~</code> and the derived values. Only the files of people whose data changed are rewritten, atomically, and never a file Zygos did not create. Without a folder nothing is exported. Point your AI tool at the folder, or use the <a href="#import">MCP server</a>.</p>
+			<h3 data-t="docs.cli_title">Command line</h3>
+			<div class="table-wrap"><table><tbody><tr><td><code>zygos persons</code></td><td data-t="docs.cli.r0c1">who is stored (JSON)</td></tr><tr><td><code>zygos import [--dry-run] &lt; data.json</code></td><td data-t="docs.cli.r1c1">import data, see Import &amp; AI</td></tr><tr><td><code>zygos mcp</code></td><td data-t="docs.cli.r2c1">MCP server for AI agents</td></tr><tr><td><code>zygos sniff [--all] [--seconds N]</code></td><td data-t="docs.cli.r3c1">print the Bluetooth packets of scales</td></tr></tbody></table></div>
+			<p data-t="docs.cli_text">With the app from Homebrew the command is <code>zygos</code>; otherwise it is <code>/Applications/Zygos.app/Contents/MacOS/Zygos</code>. Run <code>sniff</code> from Terminal, not from an editor or agent: macOS asks for the Bluetooth permission for the program that started it.</p>
+			<h3 data-t="docs.privacy_title">Privacy</h3>
+			<p data-t="docs.privacy_text">Zygos has no account, no telemetry and opens no network connections. The data are in the app's sandbox container and in the export folder you choose, if any. (The macOS web view that draws the window requires the &ldquo;outgoing connections&rdquo; sandbox permission, which is why the app has it; nothing uses it.)</p>
+			</section>
+			<section class="card" id="import">
+			<h2 data-t="import.title">Import &amp; AI</h2>
+			<p class="lead" data-t="import.lead">Zygos reads one documented format. Converting your old data into it &ndash; from an export of another app, a spreadsheet, notes &ndash; can be done by hand or by an AI agent. Import only ever <strong>adds</strong>: nothing existing is overwritten or deleted.</p>
+			<h3 data-t="import.format_title">The format</h3>
+			<pre class="code "><code>{
+  "format": "zygos-import", "version": 1,
+  "persons": [
+    {"slug": "kuba", "name": "Kuba", "sex": "M", "birth_date": "2015-04-02"}
+  ],
+  "heights": [
+    {"person": "kuba", "date": "2024-09-01", "height_cm": 132.5}
+  ],
+  "measurements": [
+    {"person": "kuba", "measured_at": "2024-09-01T07:30:00+02:00", "weight_kg": 28.4,
+     "impedance_ohm": 612, "note": "from the old app", "ref": "old-2024-09-01-0730"},
+    {"measured_at": "2024-09-02T07:31:00+02:00", "weight_kg": 70.1}
+  ]
+}</code></pre>
+			<p data-t="import.schema_text">The full <a href="schema/import-v1.json">JSON Schema</a> is also printed by <code>zygos import --schema</code>.</p>
+			<ul><li data-t="import.rule.1">A measurement with a <code>person</code> (their <code>slug</code>) is stored as assigned to them; one without goes to the queue of unassigned measurements.</li><li data-t="import.rule.2"><code>weight_kg</code> is the raw weight in kilograms; imported measurements are not calibrated. <code>impedance_ohm</code>, <code>impedance_high_ohm</code> and <code>heart_rate_bpm</code> are optional.</li><li data-t="import.rule.3"><code>measured_at</code> is RFC&nbsp;3339 with the time zone. A time without a zone is read as the local time of the computer.</li><li data-t="import.rule.4">Existing persons are left unchanged. A height of an already recorded day with another value is refused.</li><li data-t="import.rule.5"><strong>Duplicates are skipped</strong>: the same <code>ref</code> (give every weighing a stable id if your source has one), or a measurement within 1 minute and 0.05&nbsp;kg of an existing one that does not belong to someone else. Importing the same file twice does no harm.</li><li data-t="import.rule.6">Unknown fields are rejected, so a typo is noticed. Entries with errors are reported with the reason and skipped; the others are imported.</li></ul>
+			<h3 data-t="import.csv_title">CSV</h3>
+			<p data-t="import.csv_text">Measurements of one person can be a CSV with a header row: <code>measured_at,weight_kg,impedance_ohm,heart_rate_bpm,note,ref</code> (plus an optional <code>person</code> column). A semicolon separator with decimal commas, as spreadsheets of many countries export, is understood.</p>
+			<h3 data-t="import.cli_title">In the app and on the command line</h3>
+			<p data-t="import.cli_text">Import &rarr; paste the text or open a file, press <em>Preview</em> (nothing is stored), then <em>Import</em>. From a terminal:</p>
+			<pre class="code "><code>zygos import --dry-run &lt; data.json      # report only
+zygos import &lt; data.json                # import
+zygos import --person kuba &lt; data.csv   # CSV rows without a person column
+zygos import --schema                    # the JSON Schema</code></pre>
+			<p data-t="import.cli_text2">The exit code is 0 for success, 1 for a failure and 2 if the import finished but some entries were rejected. The result is JSON on standard output. Input comes from standard input because the sandboxed app cannot read arbitrary paths.</p>
+			<h3 data-t="import.mcp_title">Let an AI agent do it: the MCP server</h3>
+			<p data-t="import.mcp_text"><code>zygos mcp</code> starts a <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol</a> server over standard input and output. Add it to your MCP client (Claude Desktop, Claude Code, &hellip;); the app shows the exact configuration under Import &rarr; Connect an AI agent:</p>
+			<pre class="code "><code>{
+  "mcpServers": {
+    "zygos": { "command": "zygos", "args": ["mcp"] }
+  }
+}</code></pre>
+			<div class="table-wrap"><table><thead><tr><th data-t="import.tools.h0">Tool</th><th data-t="import.tools.h1">What it does</th></tr></thead><tbody><tr><td><code>get_import_format</code></td><td data-t="import.tools.r0c1">The schema, the rules and an example of the import document</td></tr><tr><td><code>list_persons</code></td><td data-t="import.tools.r1c1">People with their slugs, numbers of measurements and heights, and the size of the queue</td></tr><tr><td><code>get_measurements</code></td><td data-t="import.tools.r2c1">The measurements of a person (calibrated weights and derived values), with date filters, to see what is already there</td></tr><tr><td><code>import_data</code></td><td data-t="import.tools.r3c1">Adds data in the import format; <code>dry_run</code> is required</td></tr></tbody></table></div>
+			<p data-t="import.mcp_text2">The server has no tool that changes or deletes existing data. A good request to an agent: <em>&ldquo;Convert the attached export of my old scale app into the Zygos import format, check it with a dry run, and import it. Use list_persons first.&rdquo;</em> The agent reads the format and the existing people, converts, shows you the dry-run report and imports.</p>
+			</section>
+			<section class="card" id="devices">
+			<h2 data-t="devices.title">Devices</h2>
+			<div class="note" data-t="devices.status"><strong>Honest status:</strong> only the OKOK / Chipsea &ldquo;C0&rdquo; weight has been verified on a real scale (the author&rsquo;s). Every other driver &ndash; Xiaomi, Renpho / QN / Lefu, Beurer and Sanitas &ndash; was written from public descriptions of the protocols and checked only against frames captured by other people and simulated conversations. They have <strong>never been tried on a real scale</strong>, so they <strong>need testing</strong> and some will probably need fixes, because details differ between models and firmware. The last column of the table says what is prepared for each family. If you own one of these scales, trying it and reporting back is the most useful help you can give.</div>
+			<h3 data-t="devices.how_title">How scales are recognised</h3>
+			<p data-t="devices.how_text">Many cheap smart scales (those used with the &ldquo;OKOK International&rdquo; app and its relatives, often named <em>Chipsea-BLE</em>, <em>Yoda0</em>, <em>Yoda1</em> or <em>ADV</em>) do not accept a connection. They put the weight into the Bluetooth advertisements they broadcast, and Zygos listens to them. A scale it recognises appears in <em>Scales &amp; calibration</em> as new; <strong>nothing is recorded until you approve it</strong>. A scale you ignore never records anything.</p>
+			<h3 data-t="devices.decoded_title">What is decoded</h3>
+			<div class="table-wrap"><table><thead><tr><th data-t="devices.table.h0">Family</th><th data-t="devices.table.h1">Recognised by</th><th data-t="devices.table.h2">Decoded</th></tr></thead><tbody><tr><td data-t="devices.table.r0c0">OKOK &ldquo;C0&rdquo;</td><td data-t="devices.table.r0c1">15 bytes of manufacturer data starting with <code>C0</code></td><td data-t="devices.table.r0c2">weight (kg, in 1/10 or 1/100), measurement-finished flag. <strong>Verified on the author&rsquo;s scale</strong> (weight only, no impedance); frames from real Yoda0 scales published by others are the test fixtures.</td></tr><tr><td data-t="devices.table.r1c0">OKOK &ldquo;V20&rdquo;</td><td data-t="devices.table.r1c1">company id <code>0x20CA</code>, 21 bytes, XOR checksum</td><td data-t="devices.table.r1c2">weight, finished flag. <strong>Untested:</strong> no real captured frame was available, the test frames are synthetic.</td></tr><tr><td data-t="devices.table.r2c0">Xiaomi Mi Smart Scale 1 / 2</td><td data-t="devices.table.r2c1">broadcast: service data <code>0x181D</code>, 10 bytes</td><td data-t="devices.table.r2c2">weight, settled flag. <strong>Untested</strong> (only frames published by others).</td></tr><tr><td data-t="devices.table.r3c0">Xiaomi Mi Body Composition Scale 2 (&ldquo;MIBFS&rdquo;)</td><td data-t="devices.table.r3c1">broadcast: service data <code>0x181B</code>, 13 bytes</td><td data-t="devices.table.r3c2">weight and impedance (stand on it barefoot for the impedance). <strong>Untested</strong> (only frames published by others).</td></tr><tr><td data-t="devices.table.r4c0">Xiaomi S200 / S400 / S400 Pro</td><td data-t="devices.table.r4c1">encrypted broadcast (MiBeacon, <code>0xFE95</code>); you enter the bindkey and the MAC address of the scale under <em>Scales &amp; calibration</em></td><td data-t="devices.table.r4c2">S200: weight. S400 / Pro: weight, impedance (two frequencies), heart rate. <strong>Untested</strong>; the decryption is checked only against published test vectors.</td></tr><tr><td data-t="devices.table.r5c0">Renpho / QN / Lefu (ES-CS20M, Elis 1, QN-Scale, &hellip;)</td><td data-t="devices.table.r5c1">Zygos <strong>connects</strong> to the scale (name, services <code>FFE0</code> / <code>FFF0</code> / <code>1A10</code>)</td><td data-t="devices.table.r5c2">weight, impedance. <strong>Untested.</strong> Not done: newer units with the JieLi challenge (<code>AE00</code>), scrambled resistance of some models, stored offline records.</td></tr><tr><td data-t="devices.table.r6c0">Beurer / Sanitas with Bluetooth-standard services (BF 105 / 500 / 600 / 720 / 850 / 950 / 1000, SBF 72 / 73 / 76 / 77)</td><td data-t="devices.table.r6c1">Zygos <strong>connects</strong> to the scale (standard Weight Scale, Body Composition and User Data services)</td><td data-t="devices.table.r6c2">weight, impedance; Zygos registers one user of its own on the scale. <strong>Untested.</strong></td></tr><tr><td data-t="devices.table.r7c0">Older Beurer / Sanitas protocol (BF 700 / 710 / 800, RT-Libra, Sanitas SBF 70, Silvercrest SBF 75)</td><td data-t="devices.table.r7c1">Zygos <strong>connects</strong> to the scale (name, service <code>FFE0</code>)</td><td data-t="devices.table.r7c2">weight, impedance; one user of its own on the scale. <strong>Untested</strong>; stored measurements are not read.</td></tr></tbody></table></div>
+			<p data-t="devices.notdecoded">Not done: other OKOK dialects (<code>0x11CA</code>, <code>0xF0FF</code>), pounds, stones and jin, and the cases named in the table. <strong>Impedance is not read from OKOK broadcasts</strong>: the field that the community calls impedance is a constant on every unit captured so far. Without an impedance Zygos cannot calculate body fat or muscle &ndash; you still get weight, BMI, ideal weight and basal metabolic rate. Body composition needs a scale from the table that sends an impedance.</p>
+			<h3 data-t="devices.help_title">Help with a scale that is not recognised</h3>
+			<ol><li data-t="devices.help.1">Put the scale next to your Mac, open Terminal and run <code>zygos sniff --min-rssi -70 --seconds 90 &gt; ~/Desktop/zygos-capture.txt</code> (with the app from Homebrew; otherwise <code>/Applications/Zygos.app/Contents/MacOS/Zygos sniff ...</code>). Allow Bluetooth for Terminal when asked.</li><li data-t="devices.help.2">Step on the scale a few times, with and without shoes, and note what the display showed each time.</li><li data-t="devices.help.3">Open an <a href="https://github.com/heptau/zygos/issues" target="_blank" rel="noopener noreferrer">issue</a>, with the model of the scale, what the display showed each time and the capture file (the lines of your scale are the ones that change when you step on it; other devices can be left out). With a recognised frame the line ends with the decoded weight &ndash; compare it with your display.</li></ol>
+			<p data-t="devices.diag">The <em>Diagnostics</em> view in the app shows the same packets, with recognised scales marked.</p>
+			<p data-t="devices.testing"><strong>Testing a scale that is marked untested:</strong> for scales that broadcast (OKOK, Xiaomi) make a capture as described above. For scales Zygos connects to (Renpho / QN / Lefu, Beurer, Sanitas) start the app with a log (<code>open -n --stdout /tmp/zygos.log --stderr /tmp/zygos.log /Applications/Zygos.app</code>), approve the scale under <em>Scales &amp; calibration</em>, step on it and attach the log to an <a href="https://github.com/heptau/zygos/issues" target="_blank" rel="noopener noreferrer">issue</a> together with what the display showed. Expect that the driver then has to be corrected or finished; the captures make that possible.</p>
+			<h3 data-t="devices.dev_title">For developers</h3>
+			<p data-t="devices.dev_text">A driver is a small Go type that says whether an advertisement is its scale and decodes it into a reading (<code>internal/device</code>). Everything after that &ndash; approval, stabilising the weighing, storing the raw value, matching people, charts &ndash; is shared. Scales that talk only over a connection also implement <code>Connectable</code>, which runs the conversation. The protocols and their sources are in <code>internal/device/PROTOCOLS.md</code>.</p>
+			</section>
+		</main>
+
+		<footer>
+			<div class="footer-inner">
+				<div class="footer-copy">
+					© 2026 <a href="https://www.80.cz/" target="_blank" rel="noopener noreferrer" class="footer-author">Zbyněk Vanžura</a>
+				</div>
+				<div class="footer-links">
+					<a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer" class="footer-link" data-t="footer.license">MIT License</a>
+					<a href="https://github.com/heptau/zygos" target="_blank" rel="noopener noreferrer" class="footer-link gh-link">
+						<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5C5.73.5.5 5.74.5 12.02c0 5.1 3.29 9.42 7.86 10.95.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.37-3.87-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.72-1.56-2.55-.29-5.23-1.28-5.23-5.7.0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.5.11-3.13.0.0.97-.31 3.18 1.18a11 11 0 015.79.0c2.2-1.49 3.18-1.18 3.18-1.18.63 1.63.23 2.83.11 3.13.74.81 1.19 1.84 1.19 3.1.0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.13v3.16c0 .3.2.65.79.54 4.56-1.53 7.85-5.85 7.85-10.94C23.5 5.74 18.27.5 12 .5z"/></svg>
+						GitHub
+					</a>
+				</div>
+			</div>
+		</footer>
+	</div>
+	<script src="lang/en.js"></script>
+	<script src="lang/cs.js"></script>
+	<script src="script.js"></script>
+</body>
+</html>

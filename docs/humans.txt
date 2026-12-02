@@ -1,0 +1,9 @@
+/* TEAM */
+Author: Zbyněk Vanžura
+Site: https://www.80.cz/
+GitHub: https://github.com/heptau
+
+/* SITE */
+Project: Zygos, https://github.com/heptau/zygos
+Licence: MIT
+Standards: HTML5, CSS3, vanilla JavaScript (no frameworks, no trackers)

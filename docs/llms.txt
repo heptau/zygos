@@ -1,0 +1,13 @@
+# Zygos
+
+> Zygos is a local macOS app that listens to the Bluetooth broadcasts of smart scales, stores raw measurements in a local SQLite database, assigns them to the people of a household, and calculates BMI, body composition, BMR and children's growth on the fly. It can export one Markdown file per person for AI agents and has an MCP server to import older data from any source. No account, no cloud, no telemetry. MIT licence.
+
+## Pages
+
+- [Zygos (one page, English and Czech)](https://zygos.80.cz/): features, download, documentation, import and AI agents, supported scales. Sections: #features, #download, #docs, #import, #devices.
+
+## Machine-readable
+
+- [Import format JSON Schema](https://zygos.80.cz/schema/import-v1.json)
+- [Full text of the documentation](https://zygos.80.cz/llms-full.txt)
+- Source: https://github.com/heptau/zygos

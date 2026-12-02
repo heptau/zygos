@@ -1,0 +1,5 @@
+# Zygos - https://zygos.80.cz
+User-agent: *
+Allow: /
+
+Sitemap: https://zygos.80.cz/sitemap.xml
