@@ -24,9 +24,8 @@ help:
 	@echo "  make build-mac-arm64   - sandboxed, signed build/bin/Zygos.app (Apple Silicon)"
 	@echo "  make build-mac-intel   - sandboxed, signed build/bin/Zygos.app (Intel)"
 	@echo "  make dist-mac          - both archives + checksums + Homebrew cask in build/dist"
-	@echo "  make prepare-release VERSION=X.Y.Z - bump VERSION, roll the CHANGELOG, sync wails.json"
-	@echo "  scripts/release.sh [--publish] - tag, GitHub release and tap (dry run by default)"
-	@echo "  make release VERSION=X.Y.Z [PUBLISH=1] - check, prepare-release, commit, release.sh (dry run unless PUBLISH=1)"
+	@echo "  make prepare-release VERSION=X.Y.Z - bump VERSION, roll the CHANGELOG, sync wails.json, commit and push"
+	@echo "  make release VERSION=X.Y.Z - check, prepare-release, build, tag, GitHub release, Homebrew tap (publishes at once)"
 
 test:
 	go test ./...
@@ -98,14 +97,11 @@ cask:
 prepare-release:
 	@VERSION=$(VERSION_ARG) scripts/prepare_release.sh
 
-# The whole release in one go: checks, prepares the version, commits it, then runs scripts/release.sh
-# (a dry run, unless PUBLISH=1, which really tags, pushes and publishes: that cannot be undone).
+# The whole release in one go: checks, bumps VERSION/CHANGELOG (commit and push), builds, tags, publishes the
+# GitHub release and updates the Homebrew tap. It publishes at once and that cannot be undone.
 release:
-	@test "$(origin VERSION)" = "command line" || { echo "usage: make release VERSION=X.Y.Z [PUBLISH=1]"; exit 1; }
+	@test "$(origin VERSION)" = "command line" || { echo "usage: make release VERSION=X.Y.Z"; exit 1; }
 	@test "$$(git branch --show-current)" = "main" || { echo "Error: not on the main branch"; exit 1; }
-	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Error: the working tree has uncommitted changes; commit or stash them first"; exit 1; }
 	$(MAKE) check
 	$(MAKE) prepare-release VERSION=$(VERSION)
-	git add VERSION CHANGELOG.md wails.json
-	git commit -m "chore(release): prepare $(VERSION)"
-	scripts/release.sh $(if $(PUBLISH),--publish,)
+	@VERSION=$(VERSION) scripts/release.sh

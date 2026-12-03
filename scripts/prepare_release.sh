@@ -2,13 +2,17 @@
 set -euo pipefail
 # =============================================================================
 # prepare_release.sh - bump VERSION and roll CHANGELOG.md's [Unreleased] section
-# into a dated entry. Changes files only: it does not commit, tag or push.
+# into a dated entry, commit and push (no tag: scripts/release.sh does that).
 #
 #   make prepare-release VERSION=0.1.0
 # =============================================================================
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 VERSION="${VERSION:?VERSION is required, e.g. make prepare-release VERSION=0.1.0}"
 
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "Error: uncommitted changes present; commit or stash them first." >&2
+  exit 1
+fi
 if grep -q "^## \[${VERSION}\]" CHANGELOG.md; then
   echo "Error: CHANGELOG.md already has an entry for [${VERSION}]." >&2
   exit 1
@@ -33,5 +37,7 @@ awk -v ver="$VERSION" '
 ' CHANGELOG.md > build/release-notes.md
 
 scripts/sync_version.sh
-echo "Prepared v${VERSION}: VERSION, CHANGELOG.md, wails.json updated; notes in build/release-notes.md."
-echo "Review the changes, commit them, then run: make dist-mac && scripts/release.sh"
+git add VERSION CHANGELOG.md wails.json
+git commit -m "chore(release): v${VERSION}"
+git push origin HEAD
+echo "Prepared v${VERSION}: VERSION, CHANGELOG.md, wails.json updated and pushed; notes in build/release-notes.md."
