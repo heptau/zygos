@@ -24,7 +24,7 @@ CLI `sniff` and `info`.
 ## Spike findings (macOS sandbox, verified)
 - Entitlements that work: `app-sandbox`, `device.bluetooth`, `files.user-selected.read-write`, `files.bookmarks.app-scope`, `cs.allow-jit` and
   **`network.client`**: WKWebView needs it, without it the WebKit WebContent/Networking processes crash and the window is empty (verified in step 8).
-  Zygos itself opens no connections; there is no `network.server` (no local HTTP server by design).
+  Zygos itself opens no outgoing connections. `network.server` exists only for the optional web server (see "Web server notes"); it listens only when the user switched it on in Settings.
 - Inside the sandbox `os.UserConfigDir()` resolves into `~/Library/Containers/cz.80.zygos/Data/Library/Application Support`;
   GUI and subcommands share it (same bundle id).
 - `tinygo.org/x/bluetooth` on macOS starts the scan with AllowDuplicates=false (coalesces repeated advertisements), which
@@ -124,7 +124,7 @@ CLI `sniff` and `info`.
   method is callable from JS as `window.go.api.API.X`, plain JSON in/out, errors as `"code: message"` -> `error.<code>` in the catalog) -> `app.go`
   (Wails host: events, dialogs, background scanner/exporter) -> `frontend/` (plain ES modules, no build step, no npm; `js/views/*` one file per view).
   `api` knows nothing of Wails (`Host` interface), so it is tested with a fake host (`internal/api`).
-- **Dev loop without building the app:** `go run ./cmd/zygos-dev --seed` serves `frontend/` live plus the same facade over HTTP (`/__dev/rpc/<Method>`)
+- **Dev loop without building the app:** `go run ./cmd/zygos-dev --seed` serves `frontend/` live plus the same facade over HTTP (`/_zygos/rpc/<Method>`, the handler of `internal/webserver`)
   with a demo household and a simulated scanner, loopback only; open the printed address in any browser (the Claude Browser pane works). Restart it after Go
   changes; frontend changes show on reload. The page must be reloaded (not just the hash changed) after a restart.
 - The weight and BMI charts also draw a dashed "typical for the age" line (`Series.WeightReference/BMIReference`, `API.fillBMIReferences`): `metrics.ReferenceBMI` (WHO median BMI-for-age 5-<19 y, 22 for adults, none under 5)
@@ -200,6 +200,15 @@ CLI `sniff` and `info`.
   and, if recognised, `=> okok [...] kg final=... extra=...`. Add the real frames to `okok_test.go`, check weights against the display, see whether any bytes
   change with impedance (bytes 4-5 are constant on known units), and decide about impedance (encrypted frames / GATT) before trusting body composition.
 - The dev server simulates an OKOK scale (address `SIM-SCALE`) stepping on every 25 s: approve it under Scales & calibration to see stored measurements, matching and toasts.
+
+## Web server notes
+- Optional, OFF by default (`internal/webserver`, settings `web_enabled`/`web_port`/`web_allow`, `API.WebServer`/`SetWebServer`, `api.StartWebServer` at startup; the Settings card; entitlement `network.server`).
+  It listens on `:port` and `filterListener` closes connections from outside the allowed ranges (default: loopback + private networks) before any HTTP. The user chose NO password and full control, so
+  the handler defends against browsers instead: RPC needs POST + header `X-Zygos-Web: 1` (the page's shim adds it), `Origin` must equal `Host`, and `Host` must be an IP, `localhost`, a single-label or a local-suffix name (DNS rebinding).
+- The browser gets the frontend with `shim.js` injected: `window.go.api.API.*` over `POST /_zygos/rpc/<Method>`, events over SSE `/_zygos/events` (`host.Emit` -> `web.Publish`), `window.__zygosWeb = true`.
+  `api.WebBlocked` lists methods refused there (native dialogs of the host, the web server's own settings, login item); the frontend hides those controls when `__zygosWeb` is set (no "Open file" in the import view: paste text).
+  `cmd/zygos-dev` uses the same handler (`Desktop: true`: no `__zygosWeb`) and can also start the real server from its Settings card on another port.
+- NOT verified: listening inside the signed sandboxed .app (needs the `network.server` entitlement, macOS may ask about incoming connections / local network).
 
 ## Release and website notes (step 11)
 - `make dist-mac` builds both archives (`Zygos-macOS-arm64.zip`, `Zygos-macOS-x64.zip`, made with `ditto` so the signature survives), `checksums.txt` and the Homebrew cask

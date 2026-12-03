@@ -1,15 +1,14 @@
-import { t, formatDateTime } from "../../i18n.js";
+import { t, tn, formatDateTime } from "../../i18n.js";
 import { api } from "../api.js";
 import { h, clear, num, tag, showError, toast, confirmDialog, quietFor, removeAnimated } from "../ui.js";
 import { lineChart, legend, movingAverage } from "../charts.js";
-import { state, selectPerson, selectRange, selectSmoothing, cssVar } from "../state.js";
+import { state, selectPerson, selectRange, selectSmoothing, selectCharts, cssVar } from "../state.js";
+import { DAY, MIN_SPAN, clampWindow, zoomWindow, presetWindow, extentOf, dateValue, parseDateValue, navigator } from "../timewindow.js";
 import { openMeasurementDialog } from "../measurement-dialog.js";
 import { contextChips, editContext } from "../tags.js";
 
-const RANGES = [["30d", 30], ["90d", 90], ["1y", 365], ["all", null]];
-// The moving average window follows the visible range: a week for a month, longer for longer views.
-const AVERAGE_DAYS = { "30d": 7, "90d": 14, "1y": 30, all: 30 };
-
+const RANGES = [["30d", 30], ["90d", 90], ["1y", 365], ["2y", 730], ["5y", 1825], ["all", null]];
+const SMOOTHING = ["line", "7", "14", "30", "90"]; // "line" joins the measurements, a number is the moving average window in days
 export const view = {
   id: "overview",
   autoRefresh: true,
@@ -35,14 +34,7 @@ export const view = {
       el.append(summary(data));
     }
 
-    const rangeBar = h("div", { class: "pill-row" }, RANGES.map(([id]) =>
-      h("button", { class: `pill ${state.range === id ? "active" : ""}`, type: "button", onclick: () => { selectRange(id); rerender(); } }, t(`chart.range.${id}`))));
-    // Left: what the weight and BMI lines show; right: the time range.
-    const avgDays = AVERAGE_DAYS[state.range] ?? 14;
-    const smoothBar = h("div", { class: "pill-row" }, [["line", t("chart.smoothing.line")], ["average", t("chart.moving_average", { days: avgDays })]].map(([id, label]) =>
-      h("button", { class: `pill ${state.smoothing === id ? "active" : ""}`, type: "button", onclick: () => { selectSmoothing(id); rerender(); } }, label)));
-    el.append(h("div", { class: "row", style: "margin:16px 0 10px" }, smoothBar, h("span", { class: "spacer" }), rangeBar));
-    el.append(charts(data));
+    chartsSection(el, data, person, rerender);
     el.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, t("measurement.latest")), table(data, people, rerender)));
     el.append(h("p", { class: "hint" }, t("metric.estimate_note")));
   },
@@ -77,40 +69,125 @@ function metric(label, value, unit, sub) {
     sub ? h("div", { class: "sub" }, sub) : null);
 }
 
-function charts(data) {
+// The charts with their controls. The time window `win` lies inside the history of this person (a scale that was not
+// used for years leaves no empty stretch) and presets count back from the newest measurement, not from today.
+function chartsSection(el, data, person, rerender) {
   const s = data.series;
-  const days = RANGES.find(([id]) => id === state.range)?.[1];
-  const xMin = days ? Date.now() - days * 864e5 : null;
-  const avgDays = AVERAGE_DAYS[state.range] ?? 14;
+  const ext = extentOf([...s.weight, ...s.bmi, ...s.body_fat, ...s.muscle].map((p) => p.t));
+  const custom = ext && state.range === "custom" && state.view?.personId === person.id;
+  if (!custom && state.range === "custom") state.range = "90d"; // the dragged window belonged to another view
+  const presetDays = RANGES.find(([id]) => id === state.range)?.[1];
+  const win = ext ? (custom ? clampWindow(state.view.from, state.view.to, ext.min, ext.max) : presetWindow(presetDays === undefined ? 90 : presetDays, ext.min, ext.max)) : { from: 0, to: 0 };
+  const handles = [];
+  let nav = null;
+  const customOption = h("option", { value: "custom" });
+  const rangeSelect = h("select", { "aria-label": t("chart.range.label"), onchange: (ev) => {
+    const id = ev.target.value;
+    if (id === "custom") return;
+    const w = presetWindow(RANGES.find(([r]) => r === id)[1], ext.min, ext.max);
+    setWindow(w.from, w.to, id);
+  } }, RANGES.map(([id]) => h("option", { value: id }, t(`chart.range.${id}`))), customOption);
+  const fromInput = h("input", { type: "date", "aria-label": t("chart.from") });
+  const toInput = h("input", { type: "date", "aria-label": t("chart.to") });
+
+  const sync = () => {
+    for (const hd of handles) hd.redraw();
+    nav?.update();
+    fromInput.value = dateValue(win.from);
+    toInput.value = dateValue(win.to);
+    customOption.hidden = state.range !== "custom";
+    customOption.textContent = tn("chart.range.days", Math.round((win.to - win.from) / DAY)); // a window of one's own is shown by its length
+    rangeSelect.value = state.range;
+  };
+  const setWindow = (from, to, id = "custom") => {
+    const w = clampWindow(from, to, ext.min, ext.max);
+    win.from = w.from; win.to = w.to;
+    state.view = { personId: person.id, ...w };
+    state.range = id;
+    if (id !== "custom") selectRange(id);
+    sync();
+  };
+  // Smooth move of the whole window (the arrow buttons): a short eased tween.
+  let tween = 0;
+  const glide = (from, to) => {
+    cancelAnimationFrame(tween);
+    const f0 = win.from, t0 = win.to, start = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / 260), e = 1 - (1 - k) ** 3;
+      setWindow(f0 + (from - f0) * e, t0 + (to - t0) * e);
+      if (k < 1) tween = requestAnimationFrame(step);
+    };
+    tween = requestAnimationFrame(step);
+  };
+  const pan = (dt) => setWindow(win.from + dt, win.to + dt);
+  const zoom = (factor, center) => { const w = zoomWindow(win, factor, center, ext.min, ext.max); setWindow(w.from, w.to); };
+  const shift = (dir) => { const span = win.to - win.from; glide(win.from + dir * span * 0.9, win.to + dir * span * 0.9); };
+
+  const select = (label, value, options, onchange) => h("select", { "aria-label": label, title: label, onchange: (ev) => onchange(ev.target.value) },
+    options.map(([id, text]) => h("option", { value: id, selected: String(id) === String(value) }, text)));
+  const smoothSelect = select(t("chart.smoothing.label"), state.smoothing, SMOOTHING.map((id) => [id, smoothingLabel(id)]), (v) => { selectSmoothing(v); rerender(); });
+  const sizeSelect = h("span", { class: "size-pills" }, select(t("chart.size.label"), state.charts, [1, 2, 3].map((n) => [n, t(`chart.size.${n}`)]), (v) => { selectCharts(Number(v)); rerender(); }));
+  el.append(h("div", { class: "row", style: "margin:16px 0 10px" }, smoothSelect, h("span", { class: "spacer" }), sizeSelect));
+  if (!ext) {
+    el.append(chartGrid(data, win, handles, null));
+    return;
+  }
+
+  fromInput.addEventListener("change", () => { const v = parseDateValue(fromInput.value); if (v !== null) setWindow(v, Math.max(win.to, v + MIN_SPAN)); else sync(); });
+  toInput.addEventListener("change", () => { const v = parseDateValue(toInput.value, true); if (v !== null) setWindow(Math.min(win.from, v - MIN_SPAN), v); else sync(); });
+  el.append(h("div", { class: "timebar", title: t("chart.window_hint") },
+    h("button", { class: "pill icon", type: "button", title: t("chart.prev"), "aria-label": t("chart.prev"), onclick: () => shift(-1) }, "◀"),
+    rangeSelect,
+    h("button", { class: "pill icon", type: "button", title: t("chart.next"), "aria-label": t("chart.next"), onclick: () => shift(1) }, "▶"),
+    h("span", { class: "spacer" }),
+    h("span", { class: "row date-range" }, fromInput, "–", toInput)));
+  const navHost = h("div");
+  el.append(navHost);
+  el.append(chartGrid(data, win, handles, { pan, zoom, ext }));
+  nav = navigator(navHost, { points: s.weight.length ? s.weight : s.bmi, extent: ext, get: () => win, set: (from, to) => setWindow(from, to) });
+  sync();
+}
+
+const smoothingLabel = (id) => (id === "line" ? t("chart.smoothing.line") : t(`chart.avg.${id}`));
+
+function chartGrid(data, win, handles, control) {
+  const s = data.series;
+  const ext = control?.ext;
+  const avgDays = state.smoothing === "line" ? 0 : Number(state.smoothing);
   // Weight and BMI: the measurements are always dots; the line is either the plain join of them or their moving average (never both).
   const measured = (label, color, points) => {
-    const avg = state.smoothing === "average";
+    const avg = avgDays > 0;
     return [{ label, color, points, line: !avg, dots: true },
-      ...(avg ? [{ label: t("chart.moving_average", { days: avgDays }), color, points: movingAverage(points, avgDays), dots: false }] : [])];
+      ...(avg ? [{ label: smoothingLabel(state.smoothing), color, points: movingAverage(points, avgDays), dots: false }] : [])];
   };
+  const follow = () => ({ xMin: control ? win.from : null, xMax: control ? win.to : null });
   const spec = [
     { title: t("chart.weight"), unit: "kg", series: [...measured(t("chart.weight"), cssVar("--c1"), s.weight),
       { label: t("chart.ideal_weight"), color: cssVar("--ref"), points: s.weight_reference, dashed: true, dots: false },
-      { label: t("chart.band"), color: cssVar("--ref"), points: [], band: { lo: s.weight_band_low, hi: s.weight_band_high } }], xMin },
+      { label: t("chart.band"), color: cssVar("--ref"), points: [], band: { lo: s.weight_band_low, hi: s.weight_band_high } }] },
     { title: t("chart.bmi"), unit: "", series: [...measured(t("chart.bmi"), cssVar("--c2"), s.bmi),
       { label: t("chart.ideal_bmi"), color: cssVar("--ref"), points: s.bmi_reference, dashed: true, dots: false },
-      { label: t("chart.band"), color: cssVar("--ref"), points: [], band: { lo: s.bmi_band_low, hi: s.bmi_band_high } }], xMin },
-    { title: t("chart.body_fat"), unit: "%", series: [{ label: t("chart.body_fat"), color: cssVar("--c3"), points: s.body_fat }], xMin },
-    { title: t("chart.muscle"), unit: "kg", series: [{ label: t("chart.muscle"), color: cssVar("--c4"), points: s.muscle }], xMin },
-    { title: t("chart.height"), unit: "cm", wide: true, series: [
+      { label: t("chart.band"), color: cssVar("--ref"), points: [], band: { lo: s.bmi_band_low, hi: s.bmi_band_high } }] },
+    { title: t("chart.body_fat"), unit: "%", series: [{ label: t("chart.body_fat"), color: cssVar("--c3"), points: s.body_fat }] },
+    { title: t("chart.muscle"), unit: "kg", series: [{ label: t("chart.muscle"), color: cssVar("--c4"), points: s.muscle }] },
+    // The height chart shows the whole history (growth is slow), not the window.
+    { title: t("chart.height"), unit: "cm", wide: true, whole: true, series: [
       { label: t("height.reference"), color: cssVar("--ref"), points: s.height_reference, dashed: true, dots: false },
       { label: t("height.band"), color: cssVar("--ref"), points: [], band: { lo: s.height_band_low, hi: s.height_band_high } },
       { label: t("chart.estimated"), color: cssVar("--c5"), points: s.height_estimated, dots: false },
       { label: t("chart.measured"), color: cssVar("--c5"), points: s.height_measured, line: false, dots: true },
     ] },
   ];
-  const grid = h("div", { class: "grid cols-2" });
+  const grid = h("div", { class: `grid charts-${state.charts}` });
   for (const c of spec) {
     const box = h("div");
-    const has = c.series.some((x) => x.points.some((p) => c.xMin === null || c.xMin === undefined || p.t >= c.xMin));
+    const has = c.series.some((x) => !x.band && !x.dashed && x.points.length > 0);
     if (!has && !state.bootstrap.show_empty) continue; // nothing to show, and the user did not ask for empty boxes
     grid.append(h("div", { class: "card", style: c.wide ? "grid-column: 1 / -1" : "" }, h("h3", {}, c.title), has ? [box, legend(c.series)] : h("div", { class: "empty" }, t("chart.no_data"))));
-    if (has) lineChart(box, { series: c.series, unit: c.unit, decimals: c.unit === "kg" || c.unit === "cm" || c.unit === "%" ? 1 : 1, xMin: c.xMin ?? null });
+    if (!has) continue;
+    const range = c.whole ? () => ({ xMin: ext?.min ?? null, xMax: ext?.max ?? null }) : follow;
+    const chart = lineChart(box, { series: c.series, unit: c.unit, decimals: 1, range, onPan: c.whole ? null : control?.pan, onZoom: c.whole ? null : control?.zoom });
+    if (control) handles.push(chart);
   }
   return grid;
 }

@@ -46,6 +46,7 @@ type Config struct {
 	Monitor  *ble.Monitor       // may be nil
 	Host     Host
 	Shell    Shell            // may be nil
+	Web      WebHost          // the web server; may be nil
 	Backups  *backup.Backuper // may be nil
 	Registry *device.Registry // the scale drivers (settings of keyed scales); may be nil
 	Location *time.Location   // zone of times shown and typed; nil = local

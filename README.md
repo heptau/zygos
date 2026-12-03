@@ -87,7 +87,7 @@ zygos info                             # data directory and sandbox status
 | Linux | BlueZ must be running; your user needs access to the Bluetooth adapter (usually membership of the `bluetooth` group or a permissive D-Bus policy). Builds are not published yet. |
 | Windows | Windows 10+ with a Bluetooth LE adapter; no extra permission. Builds are not published yet. |
 
-The macOS web view that draws the window needs the sandbox permission "outgoing connections" (`network.client`); Zygos itself opens no network connections and runs no server.
+The macOS web view that draws the window needs the sandbox permission "outgoing connections" (`network.client`); Zygos itself opens no outgoing connections. It has an optional web server (Settings, off by default, `network.server`) that shows the window in a browser on your network: no password, only the address ranges you allow; anybody in them can see and change all data.
 
 ## Where the data are
 

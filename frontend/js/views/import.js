@@ -32,7 +32,7 @@ export const view = {
       text,
       source,
       h("div", { class: "row", style: "margin-top:10px" },
-        h("button", { class: "btn", type: "button", onclick: async () => {
+        window.__zygosWeb ? null : h("button", { class: "btn", type: "button", onclick: async () => {
           try {
             const f = await api.ReadImportFile();
             if (!f.name) return;

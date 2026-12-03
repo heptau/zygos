@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 	"github.com/heptau/zygos/internal/pipeline"
 	"github.com/heptau/zygos/internal/platform"
 	"github.com/heptau/zygos/internal/store"
+	"github.com/heptau/zygos/internal/webserver"
 )
 
 // scaleDrivers are the drivers of all supported scales.
@@ -39,6 +41,7 @@ type app struct {
 	host     *host
 	shell    *shell
 	backups  *backup.Backuper
+	web      *webserver.Server
 }
 
 // newApp opens the database and builds everything that does not need the window yet.
@@ -53,7 +56,15 @@ func newApp(dataDirOverride string) (*app, error) {
 	}
 	a := &app{store: st, monitor: ble.NewMonitor(), host: &host{}}
 	a.shell = newShell(st)
-	a.host.tap = a.shell.onEvent
+	frontend, err := fs.Sub(assets, "frontend")
+	if err != nil {
+		return nil, err
+	}
+	a.web = webserver.NewServer(frontend, api.WebBlocked)
+	a.host.tap = func(event string, data any) {
+		a.shell.onEvent(event, data)
+		a.web.Publish(event, data) // browsers connected to the web server get the same events
+	}
 	a.exporter = exporter.New(exporter.Config{Store: st, Open: exporter.FolderOpener(st), OnSync: func(rep exporter.Report, err error) {
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "zygos: export:", err)
@@ -81,11 +92,12 @@ func newApp(dataDirOverride string) (*app, error) {
 		}
 	}})
 	cfg := api.Config{Store: st, Exporter: a.exporter, Monitor: a.monitor, Host: a.host, Registry: registry,
-		Version: version, DataDir: dir, Sandbox: platform.Sandboxed(), Backups: a.backups}
+		Version: version, DataDir: dir, Sandbox: platform.Sandboxed(), Backups: a.backups, Web: a.web}
 	if platform.ShellSupported() {
 		cfg.Shell = loginItem{}
 	}
 	a.api = api.New(cfg)
+	a.web.SetTarget(a.api)
 	return a, nil
 }
 
@@ -104,12 +116,16 @@ func (a *app) startup(ctx context.Context) {
 	go a.pipeline.Run(ctx)
 	go a.exporter.Run(ctx)
 	go a.backups.Run(ctx)
+	if err := api.StartWebServer(a.api); err != nil {
+		fmt.Fprintln(os.Stderr, "zygos: web server:", err)
+	}
 	go a.publishStatus(ctx)
 	a.shell.start(ctx)
 }
 
 func (a *app) shutdown(context.Context) {
 	a.shell.stop()
+	a.web.Close()
 	if a.cancel != nil {
 		a.cancel()
 	}

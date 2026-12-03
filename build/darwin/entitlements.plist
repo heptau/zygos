@@ -4,8 +4,9 @@
   App Sandbox entitlements for the Zygos executable and .app bundle.
   network.client is here only because WKWebView needs it: without it WebKit's
   WebContent and Networking processes crash and the window stays empty (verified).
-  Zygos itself opens no connections, serves no HTTP and has no network.server.
+  Zygos itself opens no outgoing connections.
    - network.client: required by WKWebView, see above; nothing connects out.
+   - network.server: only for the optional web server (Settings, off by default); without it listen() fails in the sandbox.
    - app-sandbox: App Store requirement, limits what the app can touch.
    - device.bluetooth: CoreBluetooth scanning inside the sandbox.
    - files.user-selected.read-write: native folder/file pickers (export folder, backups).
@@ -18,6 +19,8 @@
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
 	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
 	<true/>
 	<key>com.apple.security.device.bluetooth</key>
 	<true/>

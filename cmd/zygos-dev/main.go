@@ -8,12 +8,9 @@
 package main
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"flag"
 	"fmt"
-	"io"
 	"log"
 	"math"
 	"math/rand"
@@ -21,9 +18,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"reflect"
-	"strings"
-	"sync"
 	"time"
 
 	"github.com/heptau/zygos/internal/api"
@@ -34,6 +28,7 @@ import (
 	"github.com/heptau/zygos/internal/matcher"
 	"github.com/heptau/zygos/internal/pipeline"
 	"github.com/heptau/zygos/internal/store"
+	"github.com/heptau/zygos/internal/webserver"
 )
 
 func main() {
@@ -59,13 +54,20 @@ func main() {
 	}
 	defer st.Close()
 
-	events := newBroker()
+	events := webserver.NewBroker()
 	mon := ble.NewMonitor()
 	h := &devHost{events: events, dir: *dir}
 	exp := exporter.New(exporter.Config{Store: st, Open: exporter.FolderOpener(st)})
 	bk := backup.New(backup.Config{Store: st, Open: backup.Folder(st).Opener()})
 	registry := drivers.All()
-	a := api.New(api.Config{Store: st, Exporter: exp, Monitor: mon, Host: h, Version: "dev", DataDir: *dir, Backups: bk, Registry: registry})
+	web := webserver.NewServer(os.DirFS(*frontend), api.WebBlocked) // the settings card can be tried here (it listens on its own port)
+	defer web.Close()
+	a := api.New(api.Config{Store: st, Exporter: exp, Monitor: mon, Host: h, Version: "dev", DataDir: *dir, Backups: bk, Registry: registry, Web: web})
+	web.SetTarget(a)
+	h.web = web
+	if err := api.StartWebServer(a); err != nil {
+		log.Println("web server:", err)
+	}
 
 	if *seed {
 		if err := seedHousehold(a); err != nil {
@@ -75,8 +77,8 @@ func main() {
 	pipe := pipeline.New(pipeline.Config{
 		Store: st, Registry: registry,
 		Matcher: func() matcher.Config { return matcher.ConfigFromStore(context.Background(), st) },
-		Emit:    events.publish,
-		Changed: func(kinds ...string) { exp.Notify(); events.publish("data:changed", kinds) },
+		Emit:    events.Publish,
+		Changed: func(kinds ...string) { exp.Notify(); events.Publish("data:changed", kinds) },
 		Logf:    log.Printf,
 	})
 	mon.Annotate = pipe.Annotate
@@ -84,34 +86,12 @@ func main() {
 	go simulateScanner(mon, pipe, !*noSim)
 	go func() {
 		for range time.Tick(500 * time.Millisecond) {
-			events.publish("scanner:status", a.ScannerStatus())
+			events.Publish("scanner:status", a.ScannerStatus())
 		}
 	}()
 	go exp.Run(context.Background())
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/__dev/shim.js", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "text/javascript")
-		io.WriteString(w, shim)
-	})
-	mux.HandleFunc("/__dev/events", events.serve)
-	mux.HandleFunc("/__dev/rpc/", rpc(a))
-	files := http.FileServer(http.Dir(*frontend))
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
-			raw, err := os.ReadFile(filepath.Join(*frontend, "index.html"))
-			if err != nil {
-				http.Error(w, err.Error(), 500)
-				return
-			}
-			raw = bytes.Replace(raw, []byte("</head>"), []byte(`<script src="/__dev/shim.js"></script></head>`), 1)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Write(raw)
-			return
-		}
-		files.ServeHTTP(w, r)
-	})
+	mux := webserver.NewHandler(webserver.Config{Target: a, Assets: os.DirFS(*frontend), Events: events, NoCache: true, Desktop: true})
 	fmt.Printf("zygos-dev: http://%s  (data in %s)\n", *addr, *dir)
 	log.Fatal(http.ListenAndServe(*addr, mux))
 }
@@ -119,131 +99,23 @@ func main() {
 // --- host: events and dialogs ------------------------------------------------------
 
 type devHost struct {
-	events *broker
+	events *webserver.Broker
+	web    *webserver.Server
 	dir    string
 }
 
-func (h *devHost) Emit(event string, data any) { h.events.publish(event, data) }
+func (h *devHost) Emit(event string, data any) {
+	h.events.Publish(event, data)
+	if h.web != nil {
+		h.web.Publish(event, data)
+	}
+}
 func (h *devHost) PickFolder(string) (string, []byte, error) {
 	d := filepath.Join(h.dir, "export")
 	return d, nil, os.MkdirAll(d, 0o755)
 }
 func (h *devHost) SaveFile(_, name string) (string, error) { return filepath.Join(h.dir, name), nil }
 func (h *devHost) OpenFile(string) (string, error)         { return "", api.ErrCancelled }
-
-// --- server-sent events ----------------------------------------------------------------
-
-type broker struct {
-	mu   sync.Mutex
-	subs map[chan []byte]struct{}
-}
-
-func newBroker() *broker { return &broker{subs: map[chan []byte]struct{}{}} }
-
-func (b *broker) publish(event string, data any) {
-	payload, _ := json.Marshal(map[string]any{"event": event, "data": data})
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	for c := range b.subs {
-		select {
-		case c <- payload:
-		default:
-		}
-	}
-}
-
-func (b *broker) serve(w http.ResponseWriter, r *http.Request) {
-	fl, ok := w.(http.Flusher)
-	if !ok {
-		http.Error(w, "no streaming", 500)
-		return
-	}
-	w.Header().Set("Content-Type", "text/event-stream")
-	c := make(chan []byte, 32)
-	b.mu.Lock()
-	b.subs[c] = struct{}{}
-	b.mu.Unlock()
-	defer func() { b.mu.Lock(); delete(b.subs, c); b.mu.Unlock() }()
-	fl.Flush()
-	for {
-		select {
-		case <-r.Context().Done():
-			return
-		case p := <-c:
-			fmt.Fprintf(w, "data: %s\n\n", p)
-			fl.Flush()
-		}
-	}
-}
-
-// --- RPC: any exported method of *api.API, called with a JSON array of arguments ------------
-
-func rpc(a *api.API) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		name := strings.TrimPrefix(r.URL.Path, "/__dev/rpc/")
-		m := reflect.ValueOf(a).MethodByName(name)
-		if !m.IsValid() {
-			http.Error(w, "no such method "+name, 404)
-			return
-		}
-		var raw []json.RawMessage
-		if body, _ := io.ReadAll(r.Body); len(body) > 0 {
-			if err := json.Unmarshal(body, &raw); err != nil {
-				http.Error(w, err.Error(), 400)
-				return
-			}
-		}
-		mt := m.Type()
-		if len(raw) != mt.NumIn() {
-			http.Error(w, fmt.Sprintf("%s takes %d arguments, got %d", name, mt.NumIn(), len(raw)), 400)
-			return
-		}
-		args := make([]reflect.Value, mt.NumIn())
-		for i := range args {
-			p := reflect.New(mt.In(i))
-			if err := json.Unmarshal(raw[i], p.Interface()); err != nil {
-				http.Error(w, fmt.Sprintf("argument %d: %v", i+1, err), 400)
-				return
-			}
-			args[i] = p.Elem()
-		}
-		out := m.Call(args)
-		var result any
-		for _, v := range out {
-			if e, ok := v.Interface().(error); ok && e != nil {
-				http.Error(w, e.Error(), 500)
-				return
-			}
-			if !(v.Type().Implements(reflect.TypeOf((*error)(nil)).Elem())) {
-				result = v.Interface()
-			}
-		}
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(result)
-	}
-}
-
-// The browser-side stand-in for the Wails runtime: window.go.api.API.* over fetch, EventsOn over SSE.
-const shim = `
-(() => {
-  const listeners = {};
-  // ?static: no event stream (a headless screenshot would wait for it forever)
-  if (!new URLSearchParams(location.search).has("static")) {
-    const es = new EventSource("/__dev/events");
-    es.onmessage = (m) => { const { event, data } = JSON.parse(m.data); (listeners[event] || []).forEach((cb) => cb(data)); };
-  }
-  window.runtime = {
-    EventsOn: (name, cb) => { (listeners[name] ||= []).push(cb); },
-    BrowserOpenURL: (url) => console.log("open", url),
-  };
-  window.go = { api: { API: new Proxy({}, { get: (_, name) => async (...args) => {
-    const r = await fetch("/__dev/rpc/" + name, { method: "POST", body: JSON.stringify(args) });
-    const text = await r.text();
-    if (!r.ok) throw text.trim();
-    return text ? JSON.parse(text) : null;
-  } }) } };
-})();
-`
 
 // --- simulated scanner ------------------------------------------------------------------
 

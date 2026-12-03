@@ -16,7 +16,7 @@ Status: version 0.1.0 for macOS. Only weighing on OKOK / Chipsea scales has been
 
 What Zygos does
 
-Everything is stored in a database on your Mac. There is no account, no server and no analytics; Zygos does not connect to anything. The app runs in the macOS sandbox.
+Everything is stored in a database on your Mac. There is no account and no analytics; Zygos does not connect to anything. An optional web server (off by default) can show the app in a browser on your own network. The app runs in the macOS sandbox.
 
 Only what the scale measured is stored. BMI, body fat, muscle, water and more are calculated when shown, from the raw data, the person's profile and height – so a better formula improves your whole history, not just new measurements.
 
@@ -144,7 +144,7 @@ With the app from Homebrew the command is zygos; otherwise it is /Applications/Z
 
 Privacy
 
-Zygos has no account, no telemetry and opens no network connections. The data are in the app's sandbox container and in the export folder you choose, if any. (The macOS web view that draws the window requires the “outgoing connections” sandbox permission, which is why the app has it; nothing uses it.)
+Zygos has no account, no telemetry and opens no outgoing network connections. The web server in Settings is off by default; when you switch it on it listens on the port you choose and only accepts the address ranges you allow, but has no password. The data are in the app's sandbox container and in the export folder you choose, if any. (The macOS web view that draws the window requires the “outgoing connections” sandbox permission, which is why the app has it; nothing uses it.)
 
 
 ## Import & AI

@@ -8,6 +8,7 @@ export const view = {
   autoRefresh: false,
   async render(el) {
     const settings = await api.Settings();
+    const web = !!window.__zygosWeb; // opened in a browser: what needs this computer's dialogs or its owner is not offered
     clear(el);
     const rerender = () => view.render(el).catch(showError);
     el.append(h("div", { class: "page-head" }, h("h1", {}, t("settings.title"))));
@@ -78,6 +79,41 @@ export const view = {
         settings.backup_set ? h("p", { class: "hint" }, settings.backup_last ? t("settings.backup.status", { n: settings.backup_count, last: settings.backup_last }) : t("settings.backup.none")) : null);
     }
 
+    // web server: the window in a browser; the settings are managed only at this computer
+    let webCard = null;
+    if (!web) {
+      const ws = await api.WebServer();
+      if (ws.supported) {
+        const enabled = h("input", { type: "checkbox", checked: ws.enabled });
+        const port = h("input", { type: "number", min: "1024", max: "65535", step: "1", value: ws.port, style: "width:100px" });
+        const allow = h("textarea", { rows: "4", spellcheck: "false", class: "mono" }, ws.allow.split(/[,;]\s*/).join("\n"));
+        const status = h("div", { class: "hint" });
+        const show = (d) => {
+          clear(status);
+          if (d.error) status.append(h("span", { style: "color:var(--danger)" }, t("settings.web.error", { message: d.error })));
+          else if (d.running) status.append(t("settings.web.running"), " ", d.urls.map((u, i) => [i ? " · " : "", h("a", { href: u, target: "_blank", rel: "noopener", class: "mono" }, u)]));
+          else status.append(t("settings.web.stopped"));
+        };
+        show(ws);
+        webCard = h("div", { class: "card" }, h("h2", {}, t("settings.web.title")),
+          h("p", { class: "hint" }, t("settings.web.hint")),
+          h("label", { class: "field" }, t("settings.web.enable"), h("div", { class: "row" }, enabled)),
+          h("div", { class: "row" }, field(t("settings.web.port"), port)),
+          field(t("settings.web.allow"), allow, t("settings.web.allow_hint")),
+          h("div", { class: "row", style: "margin-top:10px" },
+            h("button", { class: "btn primary", type: "button", onclick: async () => {
+              try {
+                const d = await api.SetWebServer(enabled.checked, Number(port.value), allow.value);
+                show(d);
+                if (!d.error) toast(t("settings.web.saved"));
+              } catch (e) { showError(e); }
+            } }, t("common.save")),
+            h("button", { class: "btn", type: "button", onclick: () => { allow.value = ws.default_allow.split(/[,;]\s*/).join("\n"); } }, t("settings.web.defaults")),
+            h("span", { class: "spacer" })),
+          status);
+      }
+    }
+
     // look: theme and empty items
     const ui = (patch) => window.dispatchEvent(new CustomEvent("zygos:ui", { detail: patch }));
     const theme = h("select", { onchange: async (ev) => {
@@ -98,6 +134,6 @@ export const view = {
       } }, t("settings.backup")), h("span", { class: "spacer" }),
         h("span", { class: "muted small" }, `Zygos ${settings.version}${settings.sandboxed ? " · sandbox" : ""} · `, h("span", { class: "mono" }, settings.data_dir))));
 
-    el.append(h("div", { class: "stack" }, h("div", { class: "card" }, h("div", { class: "row" }, field(t("settings.language"), lang))), look, exportCard, matching, system, autoBackup, backup));
+    el.append(h("div", { class: "stack" }, h("div", { class: "card" }, h("div", { class: "row" }, field(t("settings.language"), lang))), look, web ? null : exportCard, matching, web ? null : system, web ? null : autoBackup, webCard, web ? null : backup));
   },
 };

@@ -7,6 +7,8 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 ## [0.1.0] - 2026-12-03
 
 ### Added
+- Optional web server (Settings, off by default): shows the window in a web browser, also on other devices on your network. You choose the port and the address ranges that may connect (default: this computer and the private networks). There is no password, so anybody in an allowed range can see and change all data; folder pickers, the web server settings and file dialogs stay at the computer. Requests from other web sites and from public host names are refused. Not yet tried inside the signed, sandboxed app.
+- The weight, BMI, body fat and muscle charts can be moved through time (drag, ctrl + scroll to zoom, a strip with the whole history), the period is chosen in a list (30 days to 5 years, All, or a custom span) and the line is either the joined measurements or a moving average (7 days to 3 months); 1-3 charts per row.
 - First public version. A local app for macOS (sandboxed, signed) that listens to Bluetooth Low Energy broadcasts of smart scales and keeps your measurements on your computer. No account, no cloud, no telemetry.
 - Raw measurements only in a local SQLite database; BMI, body composition, BMR and the ideal weight are always calculated on the fly from the raw data, the person's profile and the (interpolated) height.
 - Several people in a household: automatic assignment by weight history, a queue for measurements nobody could be assigned to, one-click correction of an assignment.
