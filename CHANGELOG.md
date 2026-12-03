@@ -4,6 +4,8 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+
 ### Added
 - First public version. A local app for macOS (sandboxed, signed) that listens to Bluetooth Low Energy broadcasts of smart scales and keeps your measurements on your computer. No account, no cloud, no telemetry.
 - Raw measurements only in a local SQLite database; BMI, body composition, BMR and the ideal weight are always calculated on the fly from the raw data, the person's profile and the (interpolated) height.
