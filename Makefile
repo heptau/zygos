@@ -15,7 +15,7 @@ LOCAL_SIGN_CERT_NAME = Zygos Local Signing
 MAC_SIGN_IDENTITY ?= $(LOCAL_SIGN_CERT_NAME)
 MAC_ARCH ?= arm64
 
-.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac cask prepare-release _build_mac _ensure_wails _ensure_local_signing_cert
+.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
 
 help:
 	@echo "  make test              - go test ./..."
@@ -26,6 +26,7 @@ help:
 	@echo "  make dist-mac          - both archives + checksums + Homebrew cask in build/dist"
 	@echo "  make prepare-release VERSION=X.Y.Z - bump VERSION, roll the CHANGELOG, sync wails.json"
 	@echo "  scripts/release.sh [--publish] - tag, GitHub release and tap (dry run by default)"
+	@echo "  make release VERSION=X.Y.Z [PUBLISH=1] - check, prepare-release, commit, release.sh (dry run unless PUBLISH=1)"
 
 test:
 	go test ./...
@@ -96,3 +97,15 @@ cask:
 
 prepare-release:
 	@VERSION=$(VERSION_ARG) scripts/prepare_release.sh
+
+# The whole release in one go: checks, prepares the version, commits it, then runs scripts/release.sh
+# (a dry run, unless PUBLISH=1, which really tags, pushes and publishes: that cannot be undone).
+release:
+	@test "$(origin VERSION)" = "command line" || { echo "usage: make release VERSION=X.Y.Z [PUBLISH=1]"; exit 1; }
+	@test "$$(git branch --show-current)" = "main" || { echo "Error: not on the main branch"; exit 1; }
+	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Error: the working tree has uncommitted changes; commit or stash them first"; exit 1; }
+	$(MAKE) check
+	$(MAKE) prepare-release VERSION=$(VERSION)
+	git add VERSION CHANGELOG.md wails.json
+	git commit -m "chore(release): prepare $(VERSION)"
+	scripts/release.sh $(if $(PUBLISH),--publish,)
