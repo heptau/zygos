@@ -10,6 +10,7 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 ### Changed
 - The app is translated into Spanish, German, Portuguese, French, Italian, Polish and Dutch (next to English and Czech); the language follows the system or can be chosen in Settings. The translations are new, native review is welcome. Decimal commas are used in notifications for every language except English.
 - The website is also translated into Spanish, German, Portuguese, French, Italian, Polish and Dutch (they show the English screenshots).
+- The website texts get proper typography (non-breaking spaces, curly quotes) from Typolima; `make typolima` re-applies it after editing them.
 - The website no longer names the current version and links to the latest release instead.
 
 ## [0.2.0] - 2026-12-04

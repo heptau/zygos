@@ -15,7 +15,7 @@ LOCAL_SIGN_CERT_NAME = Zygos Local Signing
 MAC_SIGN_IDENTITY ?= $(LOCAL_SIGN_CERT_NAME)
 MAC_ARCH ?= arm64
 
-.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac dist-windows dist-linux dist cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
+.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac dist-windows dist-linux dist typolima cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
 
 help:
 	@echo "  make test              - go test ./..."
@@ -27,6 +27,7 @@ help:
 	@echo "  make dist-windows      - Windows zips (x64, arm64) in build/dist (cross-compiled)"
 	@echo "  make dist-linux        - Linux tar.gz (x64, arm64) in build/dist (built in Docker)"
 	@echo "  make dist              - all of the above + checksums + Homebrew cask"
+	@echo "  make typolima          - typographic polish of the website with Typolima (ARGS=--check only reports)"
 	@echo "  make prepare-release VERSION=X.Y.Z - bump VERSION, roll the CHANGELOG, sync wails.json, commit and push"
 	@echo "  make release VERSION=X.Y.Z - check, prepare-release, build, tag, GitHub release, Homebrew tap (publishes at once)"
 
@@ -110,6 +111,11 @@ dist: dist-mac dist-windows dist-linux
 	cd $(DIST) && shasum -a 256 Zygos-macOS-arm64.zip Zygos-macOS-x64.zip \
 		Zygos-windows-x64.zip Zygos-windows-arm64.zip Zygos-linux-x64.tar.gz Zygos-linux-arm64.tar.gz > checksums.txt
 	scripts/gen_cask.sh
+
+# Non-breaking spaces, proper quotes and dashes in the website texts (brew install heptau/tap/typolima).
+# Typolima works on HTML, so scripts/typolima.py feeds it the dictionaries of docs/lang/*.js. Idempotent.
+typolima:
+	python3 scripts/typolima.py $(ARGS)
 
 cask:
 	scripts/gen_cask.sh

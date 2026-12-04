@@ -70,6 +70,11 @@ func defaults(page string) map[string]string {
 
 func norm(s string) string { return strings.Join(strings.Fields(s), " ") }
 
+// plain turns the non-breaking spaces Typolima inserts (scripts/typolima.py) into ordinary ones.
+func plain(s string) string {
+	return strings.NewReplacer("&nbsp;", " ", "\u00a0", " ", "\u202f", " ").Replace(s)
+}
+
 func TestRequiredFilesExist(t *testing.T) {
 	for _, f := range []string{"index.html", "style.css", "script.js", "lang/en.js", "lang/cs.js", "lang/es.js", "lang/de.js", "lang/pt.js", "lang/fr.js", "lang/it.js", "lang/pl.js", "lang/nl.js", "favicon.png", "icon-512.png", "apple-icon.png", "og-image.png",
 		"manifest.json", "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "humans.txt", "404.html", "CNAME", ".nojekyll", "schema/import-v1.json"} {
@@ -352,7 +357,7 @@ func TestDocumentationQuotesTheRealDefaults(t *testing.T) {
 			}
 			return s
 		}
-		text := strings.ReplaceAll(dictionary(t, lang)["docs.match_text"], "&nbsp;", " ")
+		text := plain(dictionary(t, lang)["docs.match_text"])
 		for name, want := range map[string]string{
 			"tolerance":      num(store.DefaultToleranceKg) + " kg",
 			"gap":            num(cfg.AmbiguityGapKg) + " kg",
@@ -364,7 +369,7 @@ func TestDocumentationQuotesTheRealDefaults(t *testing.T) {
 				t.Errorf("%s: docs.match_text does not mention the %s (%q)", lang, name, want)
 			}
 		}
-		if !strings.Contains(dictionary(t, lang)["docs.height_text"], "3 ") {
+		if !strings.Contains(plain(dictionary(t, lang)["docs.height_text"]), "3 ") {
 			t.Errorf("%s: docs.height_text should state the 3-day window", lang)
 		}
 	}
