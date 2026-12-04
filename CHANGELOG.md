@@ -8,6 +8,8 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 - Windows (x64, arm64) and Linux (x64, arm64) builds are published with each release as `Zygos-windows-*.zip` and `Zygos-linux-*.tar.gz`, next to the macOS archives and one `checksums.txt`. They are new and not yet tried on real hardware.
 
 ### Changed
+- The app is translated into Spanish, German, Portuguese, French, Italian, Polish and Dutch (next to English and Czech); the language follows the system or can be chosen in Settings. The translations are new, native review is welcome. Decimal commas are used in notifications for every language except English.
+- The website is also translated into Spanish, German, Portuguese, French, Italian, Polish and Dutch (they show the English screenshots).
 - The website no longer names the current version and links to the latest release instead.
 
 ## [0.2.0] - 2026-12-04
@@ -17,6 +19,7 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 - The weight, BMI, body fat and muscle charts can be moved through time (drag, ctrl + scroll to zoom, a strip with the whole history) and the period is chosen in a list (30 days to 5 years, All, or a custom span). The line is either the joined measurements or a moving average (7 days to 3 months).
 
 ### Changed
+- The app is translated into Spanish, German, Portuguese, French, Italian, Polish and Dutch (next to English and Czech); the language follows the system or can be chosen in Settings. The translations are new, native review is welcome. Decimal commas are used in notifications for every language except English.
 - Charts are always one per row at full width (the chart size switch is gone). The height chart runs from birth to today. Every chart has about twice as many gridlines on the vertical axis. The chart type, the period and the from/to dates sit in one row above the charts.
 - The app now has the sandbox permission `network.server` (needed only by the optional web server, which is off by default). Zygos still opens no outgoing connections.
 

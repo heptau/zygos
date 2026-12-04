@@ -109,7 +109,7 @@ func TestBootstrapAndLanguage(t *testing.T) {
 	if b.Language != "en" || b.Catalog["common.save"] != "Save" || ok(a.Bootstrap(nil)).LanguagePref != "en" {
 		t.Errorf("explicit: %+v", b.Language)
 	}
-	if _, err := a.SetLanguage("de", nil); code(err) != "invalid" {
+	if _, err := a.SetLanguage("ja", nil); code(err) != "invalid" {
 		t.Errorf("unknown language: %v", err)
 	}
 	if b := ok(a.SetLanguage("auto", []string{"cs"})); b.Language != "cs" {

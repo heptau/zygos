@@ -35,8 +35,17 @@ export function t(key, vars) {
   return interpolate(template, vars);
 }
 
-/** The plural form of a whole number: Czech one (1), few (2-4), other; others one (1), other. */
+/**
+ * The plural form of a whole number: Czech one (1), few (2-4), other; Polish one (1), few (2-4 but not 12-14,
+ * 22-24, ...), other; French one (0, 1), other; others one (1), other. Mirrors pluralForm in internal/i18n.
+ */
 export function pluralForm(lang, n) {
+  if (lang === "pl") {
+    if (n === 1) return "one";
+    if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return "few";
+    return "other";
+  }
+  if (lang === "fr") return n === 0 || n === 1 ? "one" : "other";
   if (lang === "cs") {
     if (n === 1) return "one";
     if (n >= 2 && n <= 4) return "few";

@@ -14,7 +14,7 @@ A local monitor of Bluetooth smart scales for the whole household. Zygos listens
 - Several scales with per-scale calibration (offset and scale factor); new scales wait for approval.
 - Height history with estimates (WHO growth references), BMI-for-age percentile for children.
 - Import from any source (JSON/CSV, the history export of the OKOK app, `zygos import`), manual entry, an MCP server (`zygos mcp`) for AI agents, and an optional Markdown export per person.
-- Czech and English interface (more languages are a JSON file away); light and dark theme.
+- Interface in nine languages (English, Czech, Spanish, German, Portuguese, French, Italian, Polish, Dutch; more are a JSON file away); light and dark theme.
 
 **Status:** builds for macOS, Windows and Linux. Only macOS has been tried; the Windows and Linux builds are new and untested on real hardware.
 

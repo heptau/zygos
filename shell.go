@@ -121,7 +121,7 @@ func (s *shell) refreshStatus() {
 
 func weightText(lang string, kg float64) string {
 	v := strconv.FormatFloat(kg, 'f', 1, 64)
-	if lang == "cs" {
+	if lang != "en" { // every other supported language writes a decimal comma
 		v = strings.Replace(v, ".", ",", 1)
 	}
 	return v

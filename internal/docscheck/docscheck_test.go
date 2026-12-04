@@ -23,7 +23,7 @@ const (
 	base = "https://zygos.80.cz"
 )
 
-var languages = []string{"en", "cs"} // the languages with a dictionary; English first (the fallback)
+var languages = []string{"en", "cs", "es", "de", "pt", "fr", "it", "pl", "nl"} // the languages with a dictionary; English first (the fallback)
 
 func read(t *testing.T, rel string) string {
 	t.Helper()
@@ -71,7 +71,7 @@ func defaults(page string) map[string]string {
 func norm(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 func TestRequiredFilesExist(t *testing.T) {
-	for _, f := range []string{"index.html", "style.css", "script.js", "lang/en.js", "lang/cs.js", "favicon.png", "icon-512.png", "apple-icon.png", "og-image.png",
+	for _, f := range []string{"index.html", "style.css", "script.js", "lang/en.js", "lang/cs.js", "lang/es.js", "lang/de.js", "lang/pt.js", "lang/fr.js", "lang/it.js", "lang/pl.js", "lang/nl.js", "favicon.png", "icon-512.png", "apple-icon.png", "og-image.png",
 		"manifest.json", "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "humans.txt", "404.html", "CNAME", ".nojekyll", "schema/import-v1.json"} {
 		if st, err := os.Stat(filepath.Join(docs, f)); err != nil || st.Size() == 0 && f != ".nojekyll" {
 			t.Errorf("docs/%s is missing or empty", f)
@@ -94,7 +94,7 @@ func TestRequiredFilesExist(t *testing.T) {
 
 // The page works without JavaScript in English, and with it in the language of the browser.
 func TestTranslationsAreCompleteAndTheEnglishOneMatchesThePage(t *testing.T) {
-	en, cs := dictionary(t, "en"), dictionary(t, "cs")
+	en := dictionary(t, "en")
 	page := read(t, "index.html")
 
 	keys := func(m map[string]string) []string {
@@ -105,21 +105,22 @@ func TestTranslationsAreCompleteAndTheEnglishOneMatchesThePage(t *testing.T) {
 		sort.Strings(k)
 		return k
 	}
-	var missingInCS, extraInCS []string
-	for k := range en {
-		if _, ok := cs[k]; !ok {
-			missingInCS = append(missingInCS, k)
+	for _, lang := range languages {
+		d := dictionary(t, lang)
+		var missing, extra []string
+		for k := range en {
+			if _, ok := d[k]; !ok {
+				missing = append(missing, k)
+			}
 		}
-	}
-	for k := range cs {
-		if _, ok := en[k]; !ok {
-			extraInCS = append(extraInCS, k)
+		for k := range d {
+			if _, ok := en[k]; !ok {
+				extra = append(extra, k)
+			}
 		}
-	}
-	if len(missingInCS) > 0 || len(extraInCS) > 0 {
-		t.Errorf("dictionaries differ: missing in cs %v, extra in cs %v", missingInCS, extraInCS)
-	}
-	for lang, d := range map[string]map[string]string{"en": en, "cs": cs} {
+		if len(missing) > 0 || len(extra) > 0 {
+			t.Errorf("dictionaries differ: missing in %s %v, extra in %s %v", lang, missing, lang, extra)
+		}
 		for k, v := range d {
 			if strings.TrimSpace(v) == "" {
 				t.Errorf("%s: %q is empty", lang, k)
@@ -223,7 +224,7 @@ func TestHeaderAndFooterLikeTheOtherProjects(t *testing.T) {
 		`data-theme-value="auto"`, `data-theme-value="light"`, `data-theme-value="dark"`,
 		`class="footer-author"`, `href="https://www.80.cz/"`, `Zbyněk Vanžura`,
 		`href="https://opensource.org/licenses/MIT"`, `class="footer-link gh-link"`,
-		`<script src="lang/en.js">`, `<script src="lang/cs.js">`, `<script src="script.js">`,
+		`<script src="lang/en.js">`, `<script src="lang/cs.js">`, `<script src="lang/es.js">`, `<script src="lang/de.js">`, `<script src="lang/pt.js">`, `<script src="lang/fr.js">`, `<script src="lang/it.js">`, `<script src="lang/pl.js">`, `<script src="lang/nl.js">`, `<script src="script.js">`,
 		`name="color-scheme"`, `rel="canonical" href="` + base + `/"`, `og:image`, `application/ld+json`,
 	} {
 		if !strings.Contains(page, want) {
@@ -252,7 +253,7 @@ func TestHeaderAndFooterLikeTheOtherProjects(t *testing.T) {
 // Automatic language with English as the fallback: the logic of the inline head script and script.js.
 func TestLanguageAndThemeLogic(t *testing.T) {
 	page, js := read(t, "index.html"), read(t, "script.js")
-	list := "['" + strings.Join([]string{"cs", "en"}, "','") + "']"
+	list := "['" + strings.Join([]string{"cs", "en", "es", "de", "pt", "fr", "it", "pl", "nl"}, "','") + "']"
 	if !strings.Contains(page, list) {
 		t.Errorf("the inline script must know the languages %s", list)
 	}
@@ -276,14 +277,16 @@ func TestLanguageAndThemeLogic(t *testing.T) {
 	}
 }
 
-func TestScreenshotsExistForEveryLanguageAndTheme(t *testing.T) {
+func TestScreenshotsExistForTheirLanguagesAndThemes(t *testing.T) {
 	page := read(t, "index.html")
+	// Only these languages have screenshots of their own; every other one shows the English ones (script.js).
+	shotLanguages := []string{"en", "cs"}
 	shots := map[string]string{"overview": "overview", "queue": "unassigned", "scales": "scales"}
 	for key, file := range shots {
 		if !strings.Contains(page, `data-img="`+key+`"`) {
 			t.Errorf("the page has no screenshot %q", key)
 		}
-		for _, lang := range languages {
+		for _, lang := range shotLanguages {
 			for _, theme := range []string{"", "-dark"} {
 				name := fmt.Sprintf("assets/img/%s%s-%s.webp", file, theme, lang)
 				if st, err := os.Stat(filepath.Join(docs, name)); err != nil || st.Size() < 5000 {
@@ -293,8 +296,8 @@ func TestScreenshotsExistForEveryLanguageAndTheme(t *testing.T) {
 		}
 	}
 	entries, _ := os.ReadDir(filepath.Join(docs, "assets", "img"))
-	if len(entries) != len(shots)*len(languages)*2 {
-		t.Errorf("assets/img has %d files, want %d", len(entries), len(shots)*len(languages)*2)
+	if len(entries) != len(shots)*len(shotLanguages)*2 {
+		t.Errorf("assets/img has %d files, want %d", len(entries), len(shots)*len(shotLanguages)*2)
 	}
 	js := read(t, "script.js")
 	for key, file := range shots {

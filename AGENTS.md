@@ -108,9 +108,9 @@ CLI `sniff` and `info`.
   inside the sandboxed .app across restarts still has to be verified with the GUI (step 8).
 
 ## i18n notes
-- Only the GUI is translated (cs, en); CLI, MCP and the Markdown export are always English. Catalogs: `internal/i18n/locales/{en,cs}.json`, flat
-  lower-case dot keys, `{name}` placeholders, plural families `key.one|few|other` (cs needs all three, en one+other; `.other` is the base).
-- **Adding a string:** add the key to BOTH files in the same change. `go test ./internal/i18n` fails on a missing/extra key, a missing plural form,
+- Only the GUI is translated (en, cs, es, de, pt, fr, it, pl, nl; the same set as the website); CLI, MCP and the Markdown export are always English. Catalogs: `internal/i18n/locales/<code>.json`, flat
+  lower-case dot keys, `{name}` placeholders, plural families `key.one|few|other` (cs and pl need all three, the others one+other; `.other` is the base; fr uses `one` for 0 and 1; the CLDR pl "many" is folded into `other`).
+- **Adding a string:** add the key to ALL catalogs in the same change (the 7 non-Czech translations were machine-written: native review welcome). `go test ./internal/i18n` fails on a missing/extra key, a missing plural form,
   a differing placeholder set, a duplicate key, and on a key used in `frontend/` (`data-i18n*="key"`, `t("key")`, `tn("key")`) that does not exist.
   A key missing at runtime falls back to English, then to the key itself.
 - **Adding a language:** `locales/<code>.json`, an entry in `i18n.Languages`, its plural rule in `pluralForms`/`pluralForm` (and `pluralForm` in
@@ -182,7 +182,7 @@ CLI `sniff` and `info`.
   `internal/device/okok` is PROVISIONAL (see its package comment and SPEC.md step 10): C0 and V20 only, weight only, kg only; real C0 frames from public captures
   and from the owner's scale are the fixtures (`okok_test.go`), V20 frames are synthetic. Verified on the owner's scale (2026-12-02): C0 in 1/100 kg equals the display;
   bytes 4-5 are 0/6000 (no impedance, also barefoot; the OKOK app's fat % tracks BMI, so it is estimated, not measured), bytes 6-7 constant `0A 11` (not the displayed temperature). Silvercrest SPWD 180 I1 sends nothing (no Bluetooth).
-- **Documentation rule:** README, website (`docs/`, devices section + status note) and CHANGELOG must always say that only OKOK C0 weight is verified and every other driver is untested/needs testing. When a driver gets verified on a real scale, update all of them (docs: `index.html`, `lang/en.js`, `lang/cs.js`, `llms-full.txt` together, `go test ./internal/docscheck`).
+- **Documentation rule:** README, website (`docs/`, devices section + status note) and CHANGELOG must always say that only OKOK C0 weight is verified and every other driver is untested/needs testing. When a driver gets verified on a real scale, update all of them (docs: `index.html`, `lang/en.js` and every other `lang/<code>.js` (cs, es, de, pt, fr, it, pl, nl), `llms-full.txt` together, `go test ./internal/docscheck`).
 - **All drivers (2026-12-02):** registry in `internal/device/drivers` (`drivers.All()`, used by app, sniff, dev server; order matters: broadcast drivers first, `sigscale` last).
   Protocol facts and sources: `internal/device/PROTOCOLS.md` (openScale / ble-scale-sync are GPL-3: facts only, never code). Everything except OKOK C0 is PROVISIONAL (not tried on a real scale).
   - Broadcast: `okok`, `miscale` (Mi Body Composition Scale 2 0x181B + Mi Smart Scale 1/2 0x181D), `xiaomi` (S200/S400/S400 Pro, encrypted MiBeacon, AES-CCM in `ccm.go`, needs
@@ -231,4 +231,4 @@ CLI `sniff` and `info`.
   the menus, screenshots, sitemap, that `docs/schema/import-v1.json` equals `importer.Schema()` (regenerate with `zygos import --schema > docs/schema/import-v1.json`) and that the
   numbers quoted in `docs.match_text` match the code defaults.
 - Screenshots in `docs/assets/img` (PNG from the capture, converted to WebP with `cwebp`) come from `go run ./cmd/zygos-dev --seed --no-sim` opened in headless Chrome with `?static` (the dev shim then skips the event stream, which would
-  keep headless Chrome waiting): `--blink-settings=preferredColorScheme=1` is LIGHT and `0` is DARK, `--lang=cs|en` picks the language; sizes 1280x1180 (overview), 1280x640, 1280x820.
+  keep headless Chrome waiting): `--blink-settings=preferredColorScheme=1` is LIGHT and `0` is DARK, `--lang=<locale> --accept-lang=<locale>` (cs-CZ, en-US) picks the language, only cs and en have their own screenshots (es, de, pt, fr, it, pl, nl use the English ones); sizes 1280x1180 (overview), 1280x640, 1280x820.

@@ -36,6 +36,13 @@ type Language struct {
 var Languages = []Language{
 	{"en", "English"},
 	{"cs", "Čeština"},
+	{"es", "Español"},
+	{"de", "Deutsch"},
+	{"pt", "Português"},
+	{"fr", "Français"},
+	{"it", "Italiano"},
+	{"pl", "Polski"},
+	{"nl", "Nederlands"},
 }
 
 const (
@@ -176,15 +183,33 @@ func Tn(lang, key string, n int, kv ...any) string {
 
 // pluralForms are the forms a language needs for whole numbers (CLDR).
 func pluralForms(lang string) []string {
-	if lang == "cs" {
+	if lang == "cs" || lang == "pl" {
 		return []string{"one", "few", "other"}
 	}
 	return []string{"one", "other"}
 }
 
 // pluralForm returns the CLDR plural category of a whole number: Czech has
-// one (1), few (2-4) and other (0, 5 and more); English one (1) and other.
+// one (1), few (2-4) and other (0, 5 and more); Polish one (1), few (2-4 but not
+// 12-14, 22-24, ...) and other (the CLDR "many" is folded into "other", which has
+// the same text for whole numbers); French one (0 and 1) and other; the rest
+// (English, Spanish, German, Portuguese, Italian, Dutch) one (1) and other.
 func pluralForm(lang string, n int) string {
+	switch lang {
+	case "pl":
+		switch {
+		case n == 1:
+			return "one"
+		case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
+			return "few"
+		}
+		return "other"
+	case "fr":
+		if n == 0 || n == 1 {
+			return "one"
+		}
+		return "other"
+	}
 	if lang == "cs" {
 		switch {
 		case n == 1:

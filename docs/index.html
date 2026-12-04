@@ -47,7 +47,7 @@
 	<script>
 		(function(){try{
 			var t=localStorage.getItem('zygos_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);
-			var l=localStorage.getItem('zygos_lang');if(!l||l==='auto'){var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var s=String(n[i]).split('-')[0].toLowerCase();if(['cs','en'].indexOf(s)!==-1){l=s;break;}}}
+			var l=localStorage.getItem('zygos_lang');if(!l||l==='auto'){var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var s=String(n[i]).split('-')[0].toLowerCase();if(['cs','en','es','de','pt','fr','it','pl','nl'].indexOf(s)!==-1){l=s;break;}}}
 			if(!l||l==='auto')l='en';document.documentElement.setAttribute('lang',l);
 		}catch(e){}})();
 	</script>
@@ -85,6 +85,13 @@
 						<button class="dropdown-option lang-option" data-lang-value="auto"><span class="option-label">🌐 Auto</span></button>
 						<button class="dropdown-option lang-option" data-lang-value="cs"><span class="option-label">🇨🇿 Čeština</span></button>
 						<button class="dropdown-option lang-option" data-lang-value="en"><span class="option-label">🇬🇧 English</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="es"><span class="option-label">🇪🇸 Español</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="de"><span class="option-label">🇩🇪 Deutsch</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="pt"><span class="option-label">🇵🇹 Português</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="fr"><span class="option-label">🇫🇷 Français</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="it"><span class="option-label">🇮🇹 Italiano</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="pl"><span class="option-label">🇵🇱 Polski</span></button>
+						<button class="dropdown-option lang-option" data-lang-value="nl"><span class="option-label">🇳🇱 Nederlands</span></button>
 					</div>
 				</div>
 				<div class="theme-dropdown">
@@ -248,6 +255,13 @@ zygos import --schema                    # the JSON Schema</code></pre>
 	</div>
 	<script src="lang/en.js"></script>
 	<script src="lang/cs.js"></script>
+	<script src="lang/es.js"></script>
+	<script src="lang/de.js"></script>
+	<script src="lang/pt.js"></script>
+	<script src="lang/fr.js"></script>
+	<script src="lang/it.js"></script>
+	<script src="lang/pl.js"></script>
+	<script src="lang/nl.js"></script>
 	<script src="script.js"></script>
 </body>
 </html>

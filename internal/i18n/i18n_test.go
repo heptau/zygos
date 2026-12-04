@@ -226,10 +226,12 @@ func TestResolve(t *testing.T) {
 		{"cs", nil, "cs"},
 		{"en", []string{"cs-CZ"}, "en"}, // an explicit choice beats the system
 		{"auto", []string{"cs-CZ", "en-US"}, "cs"},
-		{"auto", []string{"de-DE", "cs", "en"}, "cs"}, // the first supported one in the order of preference
+		{"auto", []string{"ja-JP", "cs", "en"}, "cs"}, // the first supported one in the order of preference
+		{"auto", []string{"de-DE", "cs"}, "de"},
+		{"auto", []string{"pt-BR"}, "pt"},
 		{"auto", []string{"en-GB"}, "en"},
 		{"auto", []string{"CS_cz"}, "cs"},
-		{"auto", []string{"de", "fr"}, "en"},
+		{"auto", []string{"ja", "ko"}, "en"},
 		{"auto", nil, "en"},
 		{"", []string{"cs"}, "cs"},
 		{"xx", []string{"cs"}, "cs"}, // a stale or invalid stored value
@@ -261,6 +263,24 @@ func TestTranslate(t *testing.T) {
 	}
 	if got := T("xx", "common.save"); got != "Save" {
 		t.Errorf("unknown language: %q", got)
+	}
+}
+
+func TestPluralRulesOfOtherLanguages(t *testing.T) {
+	cases := []struct {
+		lang string
+		n    int
+		want string
+	}{
+		{"pl", 1, "one"}, {"pl", 2, "few"}, {"pl", 4, "few"}, {"pl", 5, "other"}, {"pl", 12, "other"}, {"pl", 14, "other"},
+		{"pl", 22, "few"}, {"pl", 112, "other"}, {"pl", 0, "other"},
+		{"fr", 0, "one"}, {"fr", 1, "one"}, {"fr", 2, "other"},
+		{"de", 1, "one"}, {"de", 0, "other"}, {"es", 2, "other"}, {"nl", 1, "one"}, {"it", 1, "one"}, {"pt", 1, "one"},
+	}
+	for _, c := range cases {
+		if got := pluralForm(c.lang, c.n); got != c.want {
+			t.Errorf("pluralForm(%s, %d) = %s, want %s", c.lang, c.n, got, c.want)
+		}
 	}
 }
 
@@ -317,7 +337,7 @@ func TestLanguagesList(t *testing.T) {
 			t.Errorf("bad language entry %+v", l)
 		}
 	}
-	if IsSupported("auto") || IsSupported("") || IsSupported("de") {
+	if IsSupported("auto") || IsSupported("") || IsSupported("ja") {
 		t.Error("IsSupported accepts what it must not")
 	}
 }

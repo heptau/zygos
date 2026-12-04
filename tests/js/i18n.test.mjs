@@ -33,6 +33,12 @@ test("plural forms follow the Go rules", () => {
   assert.equal(pluralForm("en", 0), "other");
   assert.equal(pluralForm("en", 2), "other");
   assert.equal(pluralForm("xx", 1), "one");
+  const pl = { 0: "other", 1: "one", 2: "few", 4: "few", 5: "other", 12: "other", 14: "other", 22: "few", 112: "other" };
+  for (const [n, form] of Object.entries(pl)) assert.equal(pluralForm("pl", Number(n)), form, `pl ${n}`);
+  assert.equal(pluralForm("fr", 0), "one");
+  assert.equal(pluralForm("fr", 1), "one");
+  assert.equal(pluralForm("fr", 2), "other");
+  assert.equal(pluralForm("de", 0), "other");
 
   setCatalog("cs", cs);
   assert.equal(tn("unassigned.count", 1), "1 nepřiřazené měření");
