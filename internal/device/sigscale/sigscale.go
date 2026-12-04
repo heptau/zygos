@@ -226,8 +226,11 @@ func (m *measurer) consent(ctx context.Context) error {
 	for k, v := range m.s.Config {
 		cfg[k] = v
 	}
-	idx, err1 := strconv.Atoi(cfg[KeyUserIndex])
-	code, err2 := strconv.Atoi(cfg[KeyConsent])
+	// The slot is one byte and the consent code two bytes on the wire: a stored value outside that range
+	// (a hand-edited config) counts as "not registered" instead of being silently truncated.
+	idx64, err1 := strconv.ParseUint(cfg[KeyUserIndex], 10, 8)
+	code64, err2 := strconv.ParseUint(cfg[KeyConsent], 10, 16)
+	idx, code := int(idx64), int(code64)
 	registered := err1 == nil && err2 == nil
 	if !registered {
 		code = rand.IntN(10000)
