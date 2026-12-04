@@ -4,14 +4,20 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- Optional web server (Settings, off by default): shows the window in a web browser, also on other devices on your network. You choose the port and the address ranges that may connect (default: this computer and the private networks). Every setting applies as soon as you change it (no Save button). There is no password. By default browsers are read-only: the page hides everything that adds, changes or deletes and the server refuses such requests; "Full control" lets anybody in an allowed range change and delete all data. Folder pickers, the web server settings and file dialogs stay at the computer. Requests from other web sites and from public host names are refused. Not yet tried inside the signed, sandboxed app.
+- The weight, BMI, body fat and muscle charts can be moved through time (drag, ctrl + scroll to zoom, a strip with the whole history) and the period is chosen in a list (30 days to 5 years, All, or a custom span). The line is either the joined measurements or a moving average (7 days to 3 months).
+
 ### Changed
-- Charts are always one per row at full width (the chart size switch is gone). The height chart runs from birth to today, and every chart has about twice as many gridlines on the vertical axis. The chart type, the period and the from/to dates sit in one row above the charts.
+- Charts are always one per row at full width (the chart size switch is gone). The height chart runs from birth to today. Every chart has about twice as many gridlines on the vertical axis. The chart type, the period and the from/to dates sit in one row above the charts.
+- The app now has the sandbox permission `network.server` (needed only by the optional web server, which is off by default). Zygos still opens no outgoing connections.
+
+### Fixed
+- Beurer/Sanitas (SIG) scales: a stored user slot or consent code outside the range the protocol allows is treated as "not registered" instead of being silently truncated.
 
 ## [0.1.0] - 2026-12-03
 
 ### Added
-- Optional web server (Settings, off by default): shows the window in a web browser, also on other devices on your network. You choose the port and the address ranges that may connect (default: this computer and the private networks). Every setting applies as soon as you change it (no Save button). There is no password. By default browsers are read-only: the page hides everything that adds, changes or deletes and the server refuses such requests; "Full control" lets anybody in an allowed range change and delete all data. Folder pickers, the web server settings and file dialogs stay at the computer. Requests from other web sites and from public host names are refused. Not yet tried inside the signed, sandboxed app.
-- The weight, BMI, body fat and muscle charts can be moved through time (drag, ctrl + scroll to zoom, a strip with the whole history), the period is chosen in a list (30 days to 5 years, All, or a custom span) and the line is either the joined measurements or a moving average (7 days to 3 months); 1-3 charts per row.
 - First public version. A local app for macOS (sandboxed, signed) that listens to Bluetooth Low Energy broadcasts of smart scales and keeps your measurements on your computer. No account, no cloud, no telemetry.
 - Raw measurements only in a local SQLite database; BMI, body composition, BMR and the ideal weight are always calculated on the fly from the raw data, the person's profile and the (interpolated) height.
 - Several people in a household: automatic assignment by weight history, a queue for measurements nobody could be assigned to, one-click correction of an assignment.

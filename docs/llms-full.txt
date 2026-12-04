@@ -90,7 +90,11 @@ Zygos always stores the raw weight. The corrected weight is used for the matchin
 
 Heights and estimates
 
-A height record within 3 days of a measurement is used as measured. Other days are estimated and marked with ~: between two records Zygos interpolates the child's position against the WHO curve (so growth follows its normal shape), after the last record a growing child keeps that position, fading slightly towards the average, and never gets shorter than the last measurement. Adults keep their last height. The height chart shows measured points, the estimate and the WHO median (dashed) for comparison. The reference is the WHO growth standard (0–5 years) and growth reference (5–19 years), not a national one.
+A height record within 3 days of a measurement is used as measured. Other days are estimated and marked with ~: between two records Zygos interpolates the child's position against the WHO curve (so growth follows its normal shape), after the last record a growing child keeps that position, fading slightly towards the average, and never gets shorter than the last measurement. Adults keep their last height. The height chart runs from birth to today and shows measured points, the estimate, the WHO median (dashed) and its usual range for comparison. The reference is the WHO growth standard (0–5 years) and growth reference (5–19 years), not a national one.
+
+Charts
+
+Every chart is as wide as the window. Above them, in one row: the chart type on the left (weight and BMI as the joined measurements or as a moving average of 7 days to 3 months), the period in the middle (30 days to 5 years, All, or your own span; the arrows move it earlier or later) and the exact from–to dates on the right. Drag a chart to move through time, use ctrl + scroll (or a pinch) to zoom, or use the strip with the whole history under the bar. The dashed line is the typical value for the age and the shaded band the usual range. The height chart ignores the period: it always runs from birth to today.
 
 Derived values and how far to trust them
 
@@ -141,6 +145,10 @@ MCP server for AI agents
 print the Bluetooth packets of scales
 
 With the app from Homebrew the command is zygos; otherwise it is /Applications/Zygos.app/Contents/MacOS/Zygos. Run sniff from Terminal, not from an editor or agent: macOS asks for the Bluetooth permission for the program that started it.
+
+Web server
+
+Settings → Web server shows the Zygos window in a web browser, also on other devices on your network. It is off by default. You choose the port and the address ranges that may connect (by default this computer and private networks). There is no password, so allow only networks you trust. Browsers are read-only by default: the buttons that add, change or delete are hidden and the server refuses such requests; “Full control” lets everybody in an allowed range change all data. Folder pickers, file dialogs and the web server settings stay at the computer. Every change in the card applies at once.
 
 Privacy
 
