@@ -25,6 +25,16 @@ type Settings struct {
 	Enabled bool
 	Port    int
 	Allow   []netip.Prefix
+	// ReadOnly refuses every method of Policy.Write: browsers can look but not change anything.
+	ReadOnly bool
+}
+
+// Policy says which methods of the target a browser may not call.
+type Policy struct {
+	// Blocked methods are never available (native dialogs of the host, the server's own settings).
+	Blocked []string
+	// Write methods change data or settings: refused in read-only mode.
+	Write []string
 }
 
 // Status says what the server is doing.
@@ -76,7 +86,7 @@ func Allowed(addr netip.Addr, allow []netip.Prefix) bool {
 type Server struct {
 	mu      sync.Mutex
 	assets  fs.FS
-	blocked []string
+	policy  Policy
 	broker  *Broker
 	target  any
 	srv     *http.Server
@@ -86,8 +96,8 @@ type Server struct {
 }
 
 // NewServer creates a stopped server for the frontend `assets`. SetTarget must be called before Apply.
-func NewServer(assets fs.FS, blocked []string) *Server {
-	return &Server{assets: assets, blocked: blocked, broker: NewBroker()}
+func NewServer(assets fs.FS, policy Policy) *Server {
+	return &Server{assets: assets, policy: policy, broker: NewBroker()}
 }
 
 // SetTarget sets the facade that the browsers call.
@@ -112,7 +122,7 @@ func (s *Server) Apply(set Settings) error {
 	}
 	s.port, s.allow = set.Port, set.Allow
 	srv := &http.Server{
-		Handler:           NewHandler(Config{Target: s.target, Assets: s.assets, Blocked: s.blocked, Events: s.broker}),
+		Handler:           NewHandler(Config{Target: s.target, Assets: s.assets, Blocked: s.policy.Blocked, Write: s.policy.Write, ReadOnly: set.ReadOnly, Events: s.broker}),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}

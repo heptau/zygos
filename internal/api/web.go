@@ -12,6 +12,8 @@ const (
 	SettingWebEnabled = "web_enabled" // "on" or "off" (the default)
 	SettingWebPort    = "web_port"
 	SettingWebAllow   = "web_allow" // address ranges, see webserver.ParseAllow
+	// SettingWebReadOnly is "on" (the default) or "off": whether browsers may only look.
+	SettingWebReadOnly = "web_readonly"
 )
 
 // WebBlocked are the methods the web interface refuses: they open native dialogs on the computer
@@ -20,6 +22,21 @@ const (
 var WebBlocked = []string{
 	"ChooseExportFolder", "ClearExportFolder", "ChooseBackupFolder", "ClearBackupFolder",
 	"BackupDatabase", "ReadImportFile", "SetLaunchAtLogin", "WebServer", "SetWebServer",
+}
+
+// WebWrite are the methods that change data or settings; the web interface refuses them in read-only
+// mode. Display preferences (SetTheme, SetShowEmpty, SetLanguage) are deliberately not here: they change
+// how the app looks, not the data. A test makes sure every method is classified (WebBlocked, WebWrite or read).
+var WebWrite = []string{
+	"AddMeasurement", "SetMeasurementContext", "SetAssignment", "DeleteMeasurement", "RematchUnassigned",
+	"SavePerson", "DeletePerson", "SaveHeight", "DeleteHeight", "SetMatcherGap", "ExportNow", "RunImport",
+	"SetScaleConfig", "SetScaleStatus", "RenameScale", "SetCalibration", "CalibrateFromReference",
+	"AddManualScale", "DeleteScale", "SetMenuBarIcon", "SetNotifications",
+}
+
+// WebPolicy is what the web server refuses to browsers.
+func WebPolicy() webserver.Policy {
+	return webserver.Policy{Blocked: WebBlocked, Write: WebWrite}
 }
 
 // WebHost is the optional web server of the application. Nil in Config = not available here.
@@ -34,6 +51,7 @@ type WebServerDTO struct {
 	Enabled      bool     `json:"enabled"`
 	Port         int      `json:"port"`
 	Allow        string   `json:"allow"`
+	ReadOnly     bool     `json:"read_only"` // browsers may only look (the default)
 	DefaultAllow string   `json:"default_allow"`
 	Running      bool     `json:"running"`
 	Error        string   `json:"error"`
@@ -54,7 +72,8 @@ func (a *API) webSettings() (webserver.Settings, string) {
 		allowText = webserver.DefaultAllow
 		allow, _ = webserver.ParseAllow(allowText)
 	}
-	return webserver.Settings{Enabled: on == "on", Port: port, Allow: allow}, allowText
+	ro, _ := a.st.SettingString(ctx(), SettingWebReadOnly, "on")
+	return webserver.Settings{Enabled: on == "on", Port: port, Allow: allow, ReadOnly: ro != "off"}, allowText
 }
 
 func (a *API) webDTO() WebServerDTO {
@@ -64,7 +83,7 @@ func (a *API) webDTO() WebServerDTO {
 	}
 	set, allowText := a.webSettings()
 	st := a.cfg.Web.Status()
-	d.Supported, d.Enabled, d.Port, d.Allow = true, set.Enabled, set.Port, allowText
+	d.Supported, d.Enabled, d.Port, d.Allow, d.ReadOnly = true, set.Enabled, set.Port, allowText, set.ReadOnly
 	d.Running, d.Error, d.URLs = st.Running, st.Error, st.URLs
 	return d
 }
@@ -73,9 +92,10 @@ func (a *API) webDTO() WebServerDTO {
 func (a *API) WebServer() (WebServerDTO, error) { return a.webDTO(), nil }
 
 // SetWebServer saves the settings and applies them at once: on/off, the port (1024-65535) and the
-// address ranges that may connect (one per line or separated by commas). A failure to listen
+// address ranges that may connect (one per line or separated by commas) and read-only mode (browsers
+// can look but not change anything; the default). A failure to listen
 // (the port is taken) is reported in the result's Error and leaves the server stopped.
-func (a *API) SetWebServer(enabled bool, port int, allow string) (WebServerDTO, error) {
+func (a *API) SetWebServer(enabled bool, port int, allow string, readOnly bool) (WebServerDTO, error) {
 	if a.cfg.Web == nil {
 		return WebServerDTO{}, userError("unsupported", "the web server is not available")
 	}
@@ -89,7 +109,11 @@ func (a *API) SetWebServer(enabled bool, port int, allow string) (WebServerDTO, 
 	if enabled {
 		on = "on"
 	}
-	for k, v := range map[string]string{SettingWebEnabled: on, SettingWebPort: strconv.Itoa(port), SettingWebAllow: strings.TrimSpace(allow)} {
+	ro := "off"
+	if readOnly {
+		ro = "on"
+	}
+	for k, v := range map[string]string{SettingWebEnabled: on, SettingWebPort: strconv.Itoa(port), SettingWebAllow: strings.TrimSpace(allow), SettingWebReadOnly: ro} {
 		if err := a.st.SetSettingString(ctx(), k, v); err != nil {
 			return WebServerDTO{}, fail(err)
 		}

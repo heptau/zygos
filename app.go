@@ -60,7 +60,7 @@ func newApp(dataDirOverride string) (*app, error) {
 	if err != nil {
 		return nil, err
 	}
-	a.web = webserver.NewServer(frontend, api.WebBlocked)
+	a.web = webserver.NewServer(frontend, api.WebPolicy())
 	a.host.tap = func(event string, data any) {
 		a.shell.onEvent(event, data)
 		a.web.Publish(event, data) // browsers connected to the web server get the same events

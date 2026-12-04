@@ -60,7 +60,7 @@ func main() {
 	exp := exporter.New(exporter.Config{Store: st, Open: exporter.FolderOpener(st)})
 	bk := backup.New(backup.Config{Store: st, Open: backup.Folder(st).Opener()})
 	registry := drivers.All()
-	web := webserver.NewServer(os.DirFS(*frontend), api.WebBlocked) // the settings card can be tried here (it listens on its own port)
+	web := webserver.NewServer(os.DirFS(*frontend), api.WebPolicy()) // the settings card can be tried here (it listens on its own port)
 	defer web.Close()
 	a := api.New(api.Config{Store: st, Exporter: exp, Monitor: mon, Host: h, Version: "dev", DataDir: *dir, Backups: bk, Registry: registry, Web: web})
 	web.SetTarget(a)

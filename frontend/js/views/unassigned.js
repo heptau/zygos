@@ -1,6 +1,7 @@
 import { t, tn, formatDateTime } from "../../i18n.js";
 import { api } from "../api.js";
 import { h, clear, num, showError, toast, confirmDialog, busy, quietFor, removeAnimated } from "../ui.js";
+import { readOnly } from "../state.js";
 import { refreshBadge } from "../app-badge.js";
 import { contextChips, editContext } from "../tags.js";
 
@@ -18,15 +19,15 @@ export const view = {
         rerender();
       } catch (e) { showError(e); }
     }) }, t("measurement.rematch"));
-    el.append(h("div", { class: "page-head" }, h("h1", {}, t("unassigned.title")), h("span", { class: "muted" }, tn("unassigned.count", queue.length)), h("span", { class: "spacer" }), rematch));
+    el.append(h("div", { class: "page-head" }, h("h1", {}, t("unassigned.title")), h("span", { class: "muted" }, tn("unassigned.count", queue.length)), h("span", { class: "spacer" }), readOnly() ? null : rematch));
     refreshBadge();
 
     if (queue.length === 0) {
       el.append(h("div", { class: "card empty" }, t("unassigned.empty")));
       return;
     }
-    if (people.length === 0) el.append(h("div", { class: "card empty" }, t("person.none"), h("div", {}, h("a", { href: "#people" }, t("person.add")))));
-    el.append(h("p", { class: "hint" }, t("unassigned.ignore_hint")));
+    if (people.length === 0 && !readOnly()) el.append(h("div", { class: "card empty" }, t("person.none"), h("div", {}, h("a", { href: "#people" }, t("person.add")))));
+    if (!readOnly()) el.append(h("p", { class: "hint" }, t("unassigned.ignore_hint")));
 
     const list = h("div", { class: "stack" });
     for (const q of queue) {
@@ -56,7 +57,7 @@ export const view = {
           h("div", { class: "muted small" }, formatDateTime(m.at)),
           h("div", { class: "muted small" }, m.scale_name, m.raw_kg !== m.weight_kg ? ` · ${t("measurement.raw_weight")} ${num(m.raw_kg, 2)}` : ""),
           contextChips(m)),
-        hint, buttons);
+        hint, readOnly() ? null : buttons);
       list.append(card);
     }
     el.append(list);

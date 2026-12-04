@@ -207,6 +207,9 @@ CLI `sniff` and `info`.
   the handler defends against browsers instead: RPC needs POST + header `X-Zygos-Web: 1` (the page's shim adds it), `Origin` must equal `Host`, and `Host` must be an IP, `localhost`, a single-label or a local-suffix name (DNS rebinding).
 - The browser gets the frontend with `shim.js` injected: `window.go.api.API.*` over `POST /_zygos/rpc/<Method>`, events over SSE `/_zygos/events` (`host.Emit` -> `web.Publish`), `window.__zygosWeb = true`.
   `api.WebBlocked` lists methods refused there (native dialogs of the host, the web server's own settings, login item); the frontend hides those controls when `__zygosWeb` is set (no "Open file" in the import view: paste text).
+  Read-only is the DEFAULT (setting `web_readonly`, `Settings.ReadOnly`): the handler refuses `api.WebWrite` methods (`read_only: ...`, 403) and the shim sets `window.__zygosReadOnly`, which `readOnly()` in `state.js` reads to hide add/edit/delete
+  controls, the Import and Scales views and the matcher setting. `TestEveryMethodIsClassifiedForTheWeb` fails when a new `API` method is in none of `WebBlocked`, `WebWrite` or its read list: classify every new method (display preferences are reads).
+  The Settings card has no Save button: every control calls `SetWebServer(enabled, port, allow, readOnly)` on change.
   `cmd/zygos-dev` uses the same handler (`Desktop: true`: no `__zygosWeb`) and can also start the real server from its Settings card on another port.
 - NOT verified: listening inside the signed sandboxed .app (needs the `network.server` entitlement, macOS may ask about incoming connections / local network).
 

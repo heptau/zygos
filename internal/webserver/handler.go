@@ -41,6 +41,10 @@ type Config struct {
 	// Blocked are method names that make no sense from a browser (they open native dialogs of the
 	// host or change what only the person at the computer may change).
 	Blocked []string
+	// Write are the methods that change data or settings. They are refused when ReadOnly is set.
+	Write []string
+	// ReadOnly refuses the Write methods and tells the page (window.__zygosReadOnly) to hide its editing controls.
+	ReadOnly bool
 	// Events is where the app publishes events for the browsers.
 	Events *Broker
 	// NoCache turns browser caching off (development).
@@ -56,16 +60,25 @@ func NewHandler(cfg Config) http.Handler {
 	for _, n := range cfg.Blocked {
 		blocked[n] = true
 	}
+	write := map[string]bool{}
+	if cfg.ReadOnly {
+		for _, n := range cfg.Write {
+			write[n] = true
+		}
+	}
 	files := http.FileServer(http.FS(cfg.Assets))
 	mux := http.NewServeMux()
 	mux.HandleFunc(pathPrefix+"shim.js", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/javascript")
 		w.Header().Set("Cache-Control", "no-store")
+		js := shim
 		if cfg.Desktop {
-			io.WriteString(w, strings.Replace(shim, "window.__zygosWeb = true;", "", 1))
-			return
+			js = strings.Replace(js, "window.__zygosWeb = true;", "", 1)
 		}
-		io.WriteString(w, shim)
+		if cfg.ReadOnly {
+			js = strings.Replace(js, "window.__zygosWeb = true;", "window.__zygosWeb = true; window.__zygosReadOnly = true;", 1)
+		}
+		io.WriteString(w, js)
 	})
 	mux.HandleFunc(pathPrefix+"events", func(w http.ResponseWriter, r *http.Request) {
 		if cfg.Events == nil {
@@ -75,7 +88,7 @@ func NewHandler(cfg Config) http.Handler {
 		cfg.Events.serve(w, r)
 	})
 	mux.HandleFunc(pathPrefix+"rpc/", func(w http.ResponseWriter, r *http.Request) {
-		rpc(cfg.Target, blocked, w, r)
+		rpc(cfg.Target, blocked, write, w, r)
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if cfg.NoCache {
@@ -140,7 +153,7 @@ func hostAllowed(host string) bool {
 	return false
 }
 
-func rpc(target any, blocked map[string]bool, w http.ResponseWriter, r *http.Request) {
+func rpc(target any, blocked, write map[string]bool, w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != http.MethodPost || r.Header.Get(headerName) != "1" {
 		http.Error(w, "forbidden: not a call from the Zygos page", http.StatusForbidden)
@@ -149,6 +162,10 @@ func rpc(target any, blocked map[string]bool, w http.ResponseWriter, r *http.Req
 	name := strings.TrimPrefix(r.URL.Path, pathPrefix+"rpc/")
 	if blocked[name] {
 		http.Error(w, "unsupported: not available in the web interface", http.StatusForbidden)
+		return
+	}
+	if write[name] {
+		http.Error(w, "read_only: the web interface is read-only", http.StatusForbidden)
 		return
 	}
 	m := reflect.ValueOf(target).MethodByName(name)

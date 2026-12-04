@@ -1,7 +1,7 @@
 import { setCatalog, applyDOM, t, formatNumber } from "../i18n.js";
 import { api, setKnownKeys } from "./api.js";
 import { h, clear, showError, toast, quiet } from "./ui.js";
-import { state, loadPrefs } from "./state.js";
+import { state, loadPrefs, readOnly } from "./state.js";
 import { refreshBadge } from "./app-badge.js";
 import { openMeasurementDialog } from "./measurement-dialog.js";
 import { initLive } from "./live-dialog.js";
@@ -40,7 +40,8 @@ function applyBootstrap(b) {
 // Hash routes: "#people", "#unassigned", ..., "#person/<id>" (the overview of one person).
 async function show(hash) {
   const [name, arg = ""] = hash.split("/");
-  const id = name === "person" || name === "" ? "overview" : name;
+  let id = name === "person" || name === "" ? "overview" : name;
+  if (readOnly() && (id === "import" || id === "scales")) id = "overview"; // nothing to look at there, only things to change
   const view = views[id] ?? overview;
   current?.cleanup?.();
   current = view;
@@ -116,6 +117,10 @@ document.getElementById("scanner-action").addEventListener("click", (ev) => {
   ev.preventDefault();
   window.runtime?.BrowserOpenURL?.("x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth");
 });
+if (readOnly()) { // a read-only web server: no adding, importing or scale setup
+  document.getElementById("test-measurement").hidden = true;
+  for (const a of document.querySelectorAll('#nav a[data-view="import"], #nav a[data-view="scales"]')) a.hidden = true;
+}
 document.getElementById("test-measurement").addEventListener("click", () => openMeasurementDialog({ personId: null, onDone: onDataChanged }));
 
 window.addEventListener("zygos:language", async (ev) => {

@@ -1,7 +1,7 @@
 import { t } from "../../i18n.js";
 import { api, setKnownKeys } from "../api.js";
 import { h, clear, field, numOrNull, showError, toast, busy } from "../ui.js";
-import { state } from "../state.js";
+import { state, readOnly } from "../state.js";
 
 export const view = {
   id: "settings",
@@ -79,14 +79,19 @@ export const view = {
         settings.backup_set ? h("p", { class: "hint" }, settings.backup_last ? t("settings.backup.status", { n: settings.backup_count, last: settings.backup_last }) : t("settings.backup.none")) : null);
     }
 
-    // web server: the window in a browser; the settings are managed only at this computer
+    // web server: the window in a browser. Every change applies at once (no Save button);
+    // the settings are managed only at this computer.
     let webCard = null;
     if (!web) {
       const ws = await api.WebServer();
       if (ws.supported) {
+        const split = (text) => text.split(/[,;]\s*/).join("\n");
         const enabled = h("input", { type: "checkbox", checked: ws.enabled });
         const port = h("input", { type: "number", min: "1024", max: "65535", step: "1", value: ws.port, style: "width:100px" });
-        const allow = h("textarea", { rows: "4", spellcheck: "false", class: "mono" }, ws.allow.split(/[,;]\s*/).join("\n"));
+        const allow = h("textarea", { rows: "4", spellcheck: "false", class: "mono" }, split(ws.allow));
+        const mode = h("select", {},
+          h("option", { value: "readonly", selected: ws.read_only }, t("settings.web.mode.readonly")),
+          h("option", { value: "full", selected: !ws.read_only }, t("settings.web.mode.full")));
         const status = h("div", { class: "hint" });
         const show = (d) => {
           clear(status);
@@ -95,20 +100,18 @@ export const view = {
           else status.append(t("settings.web.stopped"));
         };
         show(ws);
+        // One function for every control: it sends all the values, the server restarts only as needed.
+        const apply = async () => {
+          try { show(await api.SetWebServer(enabled.checked, Number(port.value), allow.value, mode.value === "readonly")); } catch (e) { showError(e); rerender(); }
+        };
+        for (const control of [enabled, port, allow, mode]) control.addEventListener("change", apply);
         webCard = h("div", { class: "card" }, h("h2", {}, t("settings.web.title")),
           h("p", { class: "hint" }, t("settings.web.hint")),
           h("label", { class: "field" }, t("settings.web.enable"), h("div", { class: "row" }, enabled)),
-          h("div", { class: "row" }, field(t("settings.web.port"), port)),
+          h("div", { class: "row" }, field(t("settings.web.mode"), mode, t("settings.web.mode_hint")), field(t("settings.web.port"), port)),
           field(t("settings.web.allow"), allow, t("settings.web.allow_hint")),
           h("div", { class: "row", style: "margin-top:10px" },
-            h("button", { class: "btn primary", type: "button", onclick: async () => {
-              try {
-                const d = await api.SetWebServer(enabled.checked, Number(port.value), allow.value);
-                show(d);
-                if (!d.error) toast(t("settings.web.saved"));
-              } catch (e) { showError(e); }
-            } }, t("common.save")),
-            h("button", { class: "btn", type: "button", onclick: () => { allow.value = ws.default_allow.split(/[,;]\s*/).join("\n"); } }, t("settings.web.defaults")),
+            h("button", { class: "btn", type: "button", onclick: () => { allow.value = split(ws.default_allow); apply(); } }, t("settings.web.defaults")),
             h("span", { class: "spacer" })),
           status);
       }
@@ -134,6 +137,6 @@ export const view = {
       } }, t("settings.backup")), h("span", { class: "spacer" }),
         h("span", { class: "muted small" }, `Zygos ${settings.version}${settings.sandboxed ? " · sandbox" : ""} · `, h("span", { class: "mono" }, settings.data_dir))));
 
-    el.append(h("div", { class: "stack" }, h("div", { class: "card" }, h("div", { class: "row" }, field(t("settings.language"), lang))), look, web ? null : exportCard, matching, web ? null : system, web ? null : autoBackup, webCard, web ? null : backup));
+    el.append(h("div", { class: "stack" }, h("div", { class: "card" }, h("div", { class: "row" }, field(t("settings.language"), lang))), look, web ? null : exportCard, readOnly() ? null : matching, web ? null : system, web ? null : autoBackup, webCard, web ? null : backup));
   },
 };

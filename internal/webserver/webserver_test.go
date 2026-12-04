@@ -18,11 +18,14 @@ type target struct{ calls int }
 func (t *target) Add(a, b int) (int, error) { t.calls++; return a + b, nil }
 func (t *target) Fail() error               { return errors.New("invalid: nope") }
 func (t *target) Dialog() (string, error)   { return "x", nil }
+func (t *target) Delete() error             { t.calls++; return nil }
 
-func handler(t *testing.T) (http.Handler, *target) {
+func handler(t *testing.T) (http.Handler, *target) { return handlerWith(t, false) }
+
+func handlerWith(t *testing.T, readOnly bool) (http.Handler, *target) {
 	tg := &target{}
 	assets := fstest.MapFS{"index.html": {Data: []byte("<html><head></head><body>hi</body></html>")}, "app.js": {Data: []byte("1")}}
-	return NewHandler(Config{Target: tg, Assets: assets, Blocked: []string{"Dialog"}, Events: NewBroker()}), tg
+	return NewHandler(Config{Target: tg, Assets: assets, Blocked: []string{"Dialog"}, Write: []string{"Delete"}, ReadOnly: readOnly, Events: NewBroker()}), tg
 }
 
 func call(h http.Handler, method, path, body string, hdr map[string]string) *httptest.ResponseRecorder {
@@ -61,6 +64,29 @@ func TestRPC(t *testing.T) {
 	}
 	if tg.calls != 1 {
 		t.Errorf("calls %d", tg.calls)
+	}
+}
+
+func TestReadOnlyRefusesWriteMethods(t *testing.T) {
+	h, tg := handlerWith(t, true)
+	if w := call(h, "POST", "/_zygos/rpc/Delete", "[]", nil); w.Code != 403 || !strings.HasPrefix(w.Body.String(), "read_only:") {
+		t.Errorf("write in read-only mode: %d %q", w.Code, w.Body)
+	}
+	if w := call(h, "POST", "/_zygos/rpc/Add", "[1,2]", nil); w.Code != 200 {
+		t.Errorf("read in read-only mode: %d", w.Code)
+	}
+	if tg.calls != 1 {
+		t.Errorf("calls %d", tg.calls)
+	}
+	if w := call(h, "GET", "/_zygos/shim.js", "", nil); !strings.Contains(w.Body.String(), "__zygosReadOnly = true") {
+		t.Error("the page is not told it is read-only")
+	}
+	full, tg2 := handlerWith(t, false)
+	if w := call(full, "POST", "/_zygos/rpc/Delete", "[]", nil); w.Code != 200 || tg2.calls != 1 {
+		t.Errorf("write in full mode: %d", w.Code)
+	}
+	if w := call(full, "GET", "/_zygos/shim.js", "", nil); strings.Contains(w.Body.String(), "__zygosReadOnly") {
+		t.Error("a full-control page must not be read-only")
 	}
 }
 
@@ -144,7 +170,7 @@ func freePort(t *testing.T) int {
 }
 
 func TestServerFiltersAddresses(t *testing.T) {
-	s := NewServer(fstest.MapFS{"index.html": {Data: []byte("<head></head>")}}, nil)
+	s := NewServer(fstest.MapFS{"index.html": {Data: []byte("<head></head>")}}, Policy{})
 	s.SetTarget(&target{})
 	defer s.Close()
 	port := freePort(t)
@@ -186,7 +212,7 @@ func TestServerReportsATakenPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer l.Close()
-	s := NewServer(fstest.MapFS{}, nil)
+	s := NewServer(fstest.MapFS{}, Policy{})
 	allow, _ := ParseAllow("127.0.0.0/8")
 	if err := s.Apply(Settings{Enabled: true, Port: l.Addr().(*net.TCPAddr).Port, Allow: allow}); err == nil || s.Status().Error == "" || s.Status().Running {
 		t.Errorf("err %v status %+v", err, s.Status())

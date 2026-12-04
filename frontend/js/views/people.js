@@ -1,7 +1,7 @@
 import { t, tn, formatDate } from "../../i18n.js";
 import { api } from "../api.js";
 import { h, clear, num, tag, field, modal, today, numOrNull, showError, toast, confirmDialog } from "../ui.js";
-import { state, selectPerson } from "../state.js";
+import { state, readOnly, selectPerson } from "../state.js";
 
 export const view = {
   id: "people",
@@ -11,7 +11,7 @@ export const view = {
     clear(el);
     const rerender = () => view.render(el).catch(showError);
     el.append(h("div", { class: "page-head" }, h("h1", {}, t("person.title")), h("span", { class: "spacer" }),
-      h("button", { class: "btn primary", type: "button", onclick: () => personDialog(null, rerender) }, t("person.add"))));
+      readOnly() ? null : h("button", { class: "btn primary", type: "button", onclick: () => personDialog(null, rerender) }, t("person.add"))));
     if (people.length === 0) {
       el.append(h("div", { class: "card empty" }, t("person.none")));
       return;
@@ -25,8 +25,8 @@ export const view = {
       onkeydown: (ev) => { if (ev.key === "Enter") { selectPerson(p.id); rerender(); } },
     },
       h("div", { class: "row" }, h("strong", {}, p.name), tag(p.sex === "M" ? t("person.sex.M") : t("person.sex.F")), h("span", { class: "spacer" }),
-        h("button", { class: "btn small", type: "button", onclick: (ev) => { ev.stopPropagation(); personDialog(p, rerender); } }, t("common.edit")),
-        h("button", { class: "btn small danger", type: "button", onclick: async (ev) => {
+        readOnly() ? null : h("button", { class: "btn small", type: "button", onclick: (ev) => { ev.stopPropagation(); personDialog(p, rerender); } }, t("common.edit")),
+        readOnly() ? null : h("button", { class: "btn small danger", type: "button", onclick: async (ev) => {
           ev.stopPropagation();
           if (!(await confirmDialog(t("person.delete_confirm", { name: p.name }), { danger: true }))) return;
           try { await api.DeletePerson(p.id); rerender(); } catch (e) { showError(e); }
@@ -60,14 +60,14 @@ async function heightCard(p, rerender) {
     h("div", { class: "row", style: "margin-bottom:10px" }, h("span", { class: "muted" }, t("height.current")), h("strong", {}, p.height_cm === null ? "–" : `${num(p.height_cm)} cm`),
       p.height_source ? tag(t(`height.source.${p.height_source}`), p.height_source === "estimated" ? "warn" : "ok") : null),
     p.height_source === "estimated" ? h("p", { class: "hint" }, t("height.estimated_note")) : null,
-    h("div", { class: "row", style: "margin:12px 0" },
+    readOnly() ? null : h("div", { class: "row", style: "margin:12px 0" },
       field(t("height.date"), date), field(t("height.cm"), cm),
       h("button", { class: "btn primary", type: "button", style: "align-self:flex-end", onclick: add }, t("height.add"))),
     h("div", { class: "row small", style: "margin-bottom:8px" }, h("span", { class: "muted" }, "≈"), preview),
     heights.length === 0 ? h("div", { class: "empty" }, t("height.none")) :
       h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t("common.date")), h("th", { class: "num" }, t("height.cm")), h("th", {}, ""))),
         h("tbody", {}, heights.map((r) => h("tr", {}, h("td", {}, formatDate(r.date + "T12:00:00")), h("td", { class: "num" }, num(r.cm)),
-          h("td", {}, h("button", { class: "btn small danger", type: "button", onclick: async () => { try { await api.DeleteHeight(r.id); rerender(); } catch (e) { showError(e); } } }, "×"))))))));
+          h("td", {}, readOnly() ? null : h("button", { class: "btn small danger", type: "button", onclick: async () => { try { await api.DeleteHeight(r.id); rerender(); } catch (e) { showError(e); } } }, "×"))))))));
 }
 
 function personDialog(p, onDone) {
