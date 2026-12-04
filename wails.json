@@ -7,7 +7,7 @@
   },
   "info": {
     "productName": "Zygos",
-    "productVersion": "0.1.0",
+    "productVersion": "0.2.0",
     "copyright": "Copyright (c) 2026 Zbyněk Vanžura",
     "comments": "Local BLE smart-scale monitor"
   }

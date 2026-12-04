@@ -4,6 +4,8 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 - Optional web server (Settings, off by default): shows the window in a web browser, also on other devices on your network. You choose the port and the address ranges that may connect (default: this computer and the private networks). Every setting applies as soon as you change it (no Save button). There is no password. By default browsers are read-only: the page hides everything that adds, changes or deletes and the server refuses such requests; "Full control" lets anybody in an allowed range change and delete all data. Folder pickers, the web server settings and file dialogs stay at the computer. Requests from other web sites and from public host names are refused. Not yet tried inside the signed, sandboxed app.
 - The weight, BMI, body fat and muscle charts can be moved through time (drag, ctrl + scroll to zoom, a strip with the whole history) and the period is chosen in a list (30 days to 5 years, All, or a custom span). The line is either the joined measurements or a moving average (7 days to 3 months).
