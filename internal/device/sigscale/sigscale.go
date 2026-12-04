@@ -234,7 +234,7 @@ func (m *measurer) consent(ctx context.Context) error {
 	registered := err1 == nil && err2 == nil
 	if !registered {
 		code = rand.IntN(10000)
-		resp, err := m.ucp(ctx, []byte{0x01, byte(code), byte(code >> 8)})
+		resp, err := m.ucp(ctx, []byte{0x01, byte(code & 0xff), byte((code >> 8) & 0xff)})
 		if err != nil {
 			return err
 		}
@@ -250,7 +250,7 @@ func (m *measurer) consent(ctx context.Context) error {
 		}
 		logf(m.s, "sigscale: registered user slot %d on the scale", idx)
 	}
-	resp, err := m.ucp(ctx, []byte{0x02, byte(idx), byte(code), byte(code >> 8)})
+	resp, err := m.ucp(ctx, []byte{0x02, byte(idx & 0xff), byte(code & 0xff), byte((code >> 8) & 0xff)})
 	if err != nil {
 		return err
 	}
