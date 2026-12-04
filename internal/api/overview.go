@@ -143,9 +143,15 @@ func (a *API) series(p store.Person, hs []store.HeightLog, rows []analysis.Row) 
 		return s
 	}
 
+	// The height chart runs from birth (when known) to today.
+	birth := analysis.Birth(p)
+	histFirst := first
+	if !birth.IsZero() && birth.Before(first) {
+		histFirst = birth
+	}
 	profile := analysis.Profile(p)
 	if len(pts) > 0 { // an estimate needs records to be an estimate of this person
-		for d := first; !d.After(last); d = d.AddDate(0, 1, 0) {
+		for d := histFirst; !d.After(last); d = d.AddDate(0, 1, 0) {
 			if est, ok := metrics.HeightAt(profile, pts, d); ok {
 				s.HeightEstimated = append(s.HeightEstimated, point(d, est.Cm))
 			}
@@ -156,9 +162,8 @@ func (a *API) series(p store.Person, hs []store.HeightLog, rows []analysis.Row) 
 	}
 
 	// The WHO median for the person's sex: from birth for a child, else over the span of the data.
-	birth := analysis.Birth(p)
 	start := first.AddDate(0, -3, 0)
-	if !birth.IsZero() && metrics.AgeYears(birth, first) < 19 {
+	if !birth.IsZero() {
 		start = birth
 	}
 	end := last.AddDate(0, 3, 0)

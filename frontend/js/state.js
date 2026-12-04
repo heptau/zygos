@@ -3,7 +3,6 @@ export const state = {
   bootstrap: null, // language, catalog, version, ...
   personId: null,
   range: "90d",
-  charts: 2, // charts per row on wide windows (1-3)
   view: null, // the dragged/custom time window {personId, from, to}, kept while range is "custom"
   smoothing: "line", // weight and BMI charts: "line" joins the measurements, "7"/"14"/"30"/"90" draws the moving average over that many days instead
 };
@@ -17,7 +16,6 @@ export function loadPrefs() {
   if (!s) return;
   state.personId = Number(s.getItem("zygos.person")) || null;
   state.range = s.getItem("zygos.range") || "90d";
-  state.charts = [1, 2, 3].includes(Number(s.getItem("zygos.charts"))) ? Number(s.getItem("zygos.charts")) : 2;
   const sm = s.getItem("zygos.smoothing");
   state.smoothing = sm === "average" ? "14" : ["7", "14", "30", "90"].includes(sm) ? sm : "line";
 }
@@ -43,7 +41,5 @@ export function selectSmoothing(mode) {
   try { storage()?.setItem("zygos.smoothing", mode); } catch { /* private mode */ }
 }
 
-export function selectCharts(n) {
-  state.charts = n;
-  try { storage()?.setItem("zygos.charts", String(n)); } catch { /* private mode */ }
-}
+/** Opened in a browser of a read-only web server: the page hides everything that adds, changes or deletes. */
+export const readOnly = () => !!window.__zygosReadOnly;

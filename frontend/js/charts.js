@@ -76,7 +76,7 @@ export function clipSeries(points, xMin, xMax) {
  * Dragging calls onPan(dtMs); ctrl/cmd + wheel (or a trackpad pinch) calls onZoom(factor, centerT); a horizontal wheel pans.
  * Returns {destroy, redraw}. Redraws when the container is resized.
  */
-export function lineChart(container, { series, unit = "", decimals = 1, height = 290, range = () => ({ xMin: null, xMax: null }), onPan = null, onZoom = null }) {
+export function lineChart(container, { series, unit = "", decimals = 1, height = 340, range = () => ({ xMin: null, xMax: null }), onPan = null, onZoom = null }) {
   container.classList.add("chart");
   const m = { l: 44, r: 12, t: 10, b: 24 };
   const clipId = `clip${Math.random().toString(36).slice(2, 9)}`;
@@ -112,16 +112,18 @@ export function lineChart(container, { series, unit = "", decimals = 1, height =
     let v0 = Math.min(...all.map((p) => p.v));
     let v1 = Math.max(...all.map((p) => p.v));
     const pad = (v1 - v0) * 0.1 || Math.abs(v0) * 0.02 || 1;
-    const yt = niceTicks(v0 - pad, v1 + pad, 4);
+    const yt = niceTicks(v0 - pad, v1 + pad, 9);
     v0 = yt[0]; v1 = yt[yt.length - 1];
     const x = (t) => m.l + ((t - t0) / (t1 - t0 || 1)) * (width - m.l - m.r);
     const y = (v) => height - m.b - ((v - v0) / (v1 - v0 || 1)) * (height - m.t - m.b);
 
+    const tickStep = yt.length > 1 ? yt[1] - yt[0] : 1;
+    const tickDecimals = tickStep >= 1 ? 0 : tickStep >= 0.1 ? 1 : 2;
     const grid = svg("g", { class: "grid" });
     const axis = svg("g", { class: "axis" });
     for (const v of yt) {
       grid.append(svg("line", { x1: m.l, x2: width - m.r, y1: y(v), y2: y(v) }));
-      axis.append(svg("text", { x: m.l - 6, y: y(v) + 3.5, "text-anchor": "end" }, formatNumber(v, v1 - v0 < 5 ? 1 : 0)));
+      axis.append(svg("text", { x: m.l - 6, y: y(v) + 3.5, "text-anchor": "end" }, formatNumber(v, tickDecimals)));
     }
     const span = t1 - t0;
     const dateOpts = span > 2 * 365 * 864e5 ? { year: "numeric", month: "short" } : span > 60 * 864e5 ? { month: "short", year: "2-digit" } : { day: "numeric", month: "short" };

@@ -62,8 +62,6 @@ h1 { font-size: 20px; margin: 0; } h2 { font-size: 15px; margin: 0 0 10px; } h3 
 .grid > .card { margin-top: 0; }
 .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
 .grid.charts-1 { grid-template-columns: minmax(0, 1fr); }
-.grid.charts-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid.charts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid.cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .empty { padding: 38px 16px; text-align: center; color: var(--muted); }
@@ -132,8 +130,7 @@ dialog pre { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 50vh
   #nav a span:not(.ico):not(.badge) { display: none; }
   #nav .nav-sub { display: none; }
   .queue-row { grid-template-columns: 1fr; }
-  .grid.cols-2, .grid.charts-2, .grid.charts-3 { grid-template-columns: minmax(0, 1fr); }
-  .size-pills { display: none; }
+  .grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* tags and note of a measurement */
@@ -169,7 +166,10 @@ tr.removing td, tr.removing td * { transition: all .28s ease; opacity: 0; font-s
   padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important; border-width: 0 !important; overflow: hidden; }
 
 /* chart time window: navigator strip and controls */
-.timebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.timebar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 16px 0 8px; }
+.timebar .tb-left { justify-self: start; }
+.timebar .tb-mid { justify-self: center; display: flex; align-items: center; gap: 8px; }
+.timebar .tb-right { justify-self: end; display: flex; align-items: center; gap: 6px; }
 .timebar input[type=date] { font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
 .pill.icon { padding: 4px 10px; }
 .navigator { position: relative; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; cursor: pointer; touch-action: pan-y; user-select: none; }
@@ -179,3 +179,5 @@ tr.removing td, tr.removing td * { transition: all .28s ease; opacity: 0; font-s
 .navigator .nav-win { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1; }
 .navigator .nav-handle { fill: var(--accent); cursor: ew-resize; }
 @media (max-width: 900px) { .timebar .date-range { display: none; } }
+
+#nav a[hidden] { display: none; }
