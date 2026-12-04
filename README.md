@@ -16,7 +16,7 @@ A local monitor of Bluetooth smart scales for the whole household. Zygos listens
 - Import from any source (JSON/CSV, the history export of the OKOK app, `zygos import`), manual entry, an MCP server (`zygos mcp`) for AI agents, and an optional Markdown export per person.
 - Czech and English interface (more languages are a JSON file away); light and dark theme.
 
-**Status: 0.1.0.** macOS only for now.
+**Status:** builds for macOS, Windows and Linux. Only macOS has been tried; the Windows and Linux builds are new and untested on real hardware.
 
 ### Supported scales and how far they are tested
 
@@ -39,13 +39,25 @@ a log (`open -n --stdout /tmp/zygos.log --stderr /tmp/zygos.log /Applications/Zy
 as an [issue](https://github.com/heptau/zygos/issues). Protocols and sources: [internal/device/PROTOCOLS.md](internal/device/PROTOCOLS.md); more on the website under
 [Devices](https://zygos.80.cz/en/devices.html).
 
-## Install (macOS 13+)
+## Install
+
+### macOS 13+
 
 ```bash
 brew install --cask heptau/tap/zygos
 ```
 
-or download the zip from [Releases](https://github.com/heptau/zygos/releases). Allow Bluetooth when macOS asks. See [Download](https://zygos.80.cz/en/download.html).
+or download `Zygos-macOS-arm64.zip` (Apple Silicon) / `Zygos-macOS-x64.zip` (Intel) from the [latest release](https://github.com/heptau/zygos/releases/latest). Allow Bluetooth when macOS asks. See [Download](https://zygos.80.cz/#download).
+
+### Windows 10+
+
+Download `Zygos-windows-x64.zip` (or `-arm64`) from the [latest release](https://github.com/heptau/zygos/releases/latest), unzip and run `Zygos.exe`. It is not signed: SmartScreen may warn (More info, Run anyway). It needs the WebView2 runtime (part of Windows 11).
+
+### Linux
+
+Download `Zygos-linux-x64.tar.gz` (or `-arm64`) from the [latest release](https://github.com/heptau/zygos/releases/latest), unpack and run `./zygos`. It needs GTK 3, WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`) and a running BlueZ.
+
+`checksums.txt` in the release has the SHA-256 sums of all archives.
 
 ## Build from source
 
@@ -54,7 +66,10 @@ You need Go (the version in `go.mod`), the Wails CLI (`make` installs it if miss
 ```bash
 make check               # go vet + tests + JS tests + cross-compile checks for linux and windows
 make build-mac-arm64     # sandboxed, signed build/bin/Zygos.app (MAC_ARCH: build-mac-intel)
-make dist-mac            # both archives + checksums + Homebrew cask in build/dist
+make dist-mac            # both macOS archives in build/dist
+make dist-windows        # Windows zips (cross-compiled from macOS)
+make dist-linux          # Linux tar.gz (built in Docker, Wails needs CGO + GTK/WebKitGTK)
+make dist                # all of them + checksums.txt + Homebrew cask
 ```
 
 The App Sandbox is only enforced for a *signed* build, and an ad-hoc signature (`-`) is not enough: `make` creates a self-signed certificate "Zygos Local Signing" in your login keychain on first use. Use `MAC_SIGN_IDENTITY="Apple Distribution: ..."` for a real identity.
@@ -84,8 +99,8 @@ zygos info                             # data directory and sandbox status
 | System | What is needed |
 |---|---|
 | macOS | The app asks on first launch (`NSBluetoothAlwaysUsageDescription`); the sandbox entitlement `com.apple.security.device.bluetooth` is set. For `zygos sniff`, run it from Terminal.app: the permission belongs to the program that started it, and an editor or agent shell may not have the usage description. |
-| Linux | BlueZ must be running; your user needs access to the Bluetooth adapter (usually membership of the `bluetooth` group or a permissive D-Bus policy). Builds are not published yet. |
-| Windows | Windows 10+ with a Bluetooth LE adapter; no extra permission. Builds are not published yet. |
+| Linux | BlueZ must be running; your user needs access to the Bluetooth adapter (usually membership of the `bluetooth` group or a permissive D-Bus policy). Builds are published with each release. |
+| Windows | Windows 10+ with a Bluetooth LE adapter; no extra permission. Builds are published with each release. |
 
 The macOS web view that draws the window needs the sandbox permission "outgoing connections" (`network.client`); Zygos itself opens no outgoing connections. It has an optional web server (Settings, off by default, `network.server`) that shows the window in a browser on your network: no password, only the address ranges you allow; anybody in them can see and change all data.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # =============================================================================
-# release.sh - build the macOS archives, tag, create the GitHub release and
+# release.sh - build the macOS, Windows and Linux archives, tag, create the GitHub release and
 # update the Homebrew tap.
 #
 # Called by: make release VERSION=X.Y.Z
@@ -44,10 +44,16 @@ git ls-remote --tags origin "refs/tags/${TAG}" 2>/dev/null | grep -q . && fail "
 command -v gh >/dev/null || fail "gh (GitHub CLI) is not installed"
 gh auth status >/dev/null 2>&1 || fail "gh is not logged in (gh auth login)"
 gh api "repos/${TAP_REPO}" --jq '.permissions.push' 2>/dev/null | grep -q true || fail "no push access to ${TAP_REPO} (checked now, before the build)"
+docker info >/dev/null 2>&1 || fail "Docker is not running (needed for the Linux build)"
 
-say "Building the macOS archives..."
-make dist-mac
-[[ -f "${DIST}/Zygos-macOS-arm64.zip" && -f "${DIST}/Zygos-macOS-x64.zip" && -f "${DIST}/checksums.txt" && -f "${DIST}/zygos.rb" ]] || fail "the build did not produce the archives and the cask"
+say "Building the macOS, Windows and Linux archives (Linux runs in Docker)..."
+make dist
+ARCHIVES=(Zygos-macOS-arm64.zip Zygos-macOS-x64.zip Zygos-windows-x64.zip Zygos-windows-arm64.zip Zygos-linux-x64.tar.gz Zygos-linux-arm64.tar.gz)
+ASSETS=()
+for f in "${ARCHIVES[@]}" checksums.txt zygos.rb; do
+  [[ -f "${DIST}/${f}" ]] || fail "the build did not produce ${DIST}/${f}"
+done
+for f in "${ARCHIVES[@]}" checksums.txt; do ASSETS+=("${DIST}/${f}"); done
 
 say "Tagging ${TAG}..."
 if git tag -l "${TAG}" | grep -q .; then
@@ -61,7 +67,7 @@ git push origin "${TAG}"
 
 say "Creating the GitHub release..."
 gh release create "${TAG}" --repo "${GITHUB_REPO}" --title "Zygos ${VERSION}" --notes-file build/release-notes.md \
-  "${DIST}/Zygos-macOS-arm64.zip" "${DIST}/Zygos-macOS-x64.zip" "${DIST}/checksums.txt"
+  "${ASSETS[@]}"
 
 say "Updating the Homebrew tap..."
 CURRENT_SHA=$(gh api "repos/${TAP_REPO}/contents/${TAP_CASK}" --jq '.sha' 2>/dev/null || true)

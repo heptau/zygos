@@ -5,3 +5,4 @@
 .DS_Store
 *.test
 /build/release-notes.md
+/build/linux-out-*/

@@ -15,7 +15,7 @@ LOCAL_SIGN_CERT_NAME = Zygos Local Signing
 MAC_SIGN_IDENTITY ?= $(LOCAL_SIGN_CERT_NAME)
 MAC_ARCH ?= arm64
 
-.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
+.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac dist-windows dist-linux dist cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
 
 help:
 	@echo "  make test              - go test ./..."
@@ -23,7 +23,10 @@ help:
 	@echo "  make check             - vet + tests + JS tests + cross-compile check (linux, windows)"
 	@echo "  make build-mac-arm64   - sandboxed, signed build/bin/Zygos.app (Apple Silicon)"
 	@echo "  make build-mac-intel   - sandboxed, signed build/bin/Zygos.app (Intel)"
-	@echo "  make dist-mac          - both archives + checksums + Homebrew cask in build/dist"
+	@echo "  make dist-mac          - both macOS archives in build/dist"
+	@echo "  make dist-windows      - Windows zips (x64, arm64) in build/dist (cross-compiled)"
+	@echo "  make dist-linux        - Linux tar.gz (x64, arm64) in build/dist (built in Docker)"
+	@echo "  make dist              - all of the above + checksums + Homebrew cask"
 	@echo "  make prepare-release VERSION=X.Y.Z - bump VERSION, roll the CHANGELOG, sync wails.json, commit and push"
 	@echo "  make release VERSION=X.Y.Z - check, prepare-release, build, tag, GitHub release, Homebrew tap (publishes at once)"
 
@@ -88,7 +91,24 @@ dist-mac:
 	ditto -c -k --sequesterRsrc --keepParent "$(APP)" "$(DIST)/Zygos-macOS-arm64.zip"
 	$(MAKE) build-mac-intel
 	ditto -c -k --sequesterRsrc --keepParent "$(APP)" "$(DIST)/Zygos-macOS-x64.zip"
-	cd $(DIST) && shasum -a 256 Zygos-macOS-arm64.zip Zygos-macOS-x64.zip > checksums.txt
+
+# Windows needs no CGO, so Wails cross-compiles it from macOS. The exe is not signed.
+dist-windows: _ensure_wails
+	@mkdir -p $(DIST)
+	for pair in amd64:x64 arm64:arm64; do \
+		arch=$${pair%%:*}; name=$${pair##*:}; \
+		$(WAILS) build -platform windows/$$arch -o Zygos.exe -ldflags "-X main.version=$(VERSION)" || exit 1; \
+		( cd $(BUILD_DIR)/bin && zip -q -FS "../../$(DIST)/Zygos-windows-$$name.zip" Zygos.exe ) || exit 1; \
+	done
+
+# Linux needs CGO with GTK and WebKitGTK, so it is built in Docker (scripts/build_linux.sh).
+dist-linux:
+	scripts/build_linux.sh
+
+# Everything for a release: all archives, one checksums file and the Homebrew cask.
+dist: dist-mac dist-windows dist-linux
+	cd $(DIST) && shasum -a 256 Zygos-macOS-arm64.zip Zygos-macOS-x64.zip \
+		Zygos-windows-x64.zip Zygos-windows-arm64.zip Zygos-linux-x64.tar.gz Zygos-linux-arm64.tar.gz > checksums.txt
 	scripts/gen_cask.sh
 
 cask:

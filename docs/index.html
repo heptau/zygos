@@ -34,7 +34,6 @@
 			"operatingSystem": "macOS",
 			"applicationCategory": "HealthApplication",
 			"description": "A local monitor of Bluetooth smart scales with import and export for AI agents.",
-			"softwareVersion": "0.1.0",
 			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
 			"author": { "@type": "Person", "name": "Zbyněk Vanžura", "url": "https://www.80.cz/" }
 		}
@@ -112,7 +111,7 @@
 			<div class="cta-group"><a class="btn btn-primary" data-t="hero.download_btn" href="#download">Download ↓</a><a class="btn btn-secondary" data-t="hero.github_btn" href="https://github.com/heptau/zygos" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
 			<div class="shot"><img data-img="overview" data-t-alt="alt.overview" src="assets/img/overview-en.webp" alt="Zygos overview with charts of weight, BMI, body fat and height" width="1280" height="1180" loading="lazy"></div>
 			</section>
-			<div class="note" data-t="status.text"><strong>Status:</strong> version 0.1.0 for macOS. Only weighing on OKOK / Chipsea scales has been <strong>verified on a real scale</strong>. Support for all other scales is <strong>prepared but untested</strong> and may need fixes &ndash; see <a href="#devices">Devices</a>.</div>
+			<div class="note" data-t="status.text"><strong>Status:</strong> for macOS, Windows and Linux. Only weighing on OKOK / Chipsea scales has been <strong>verified on a real scale</strong>. Support for all other scales is <strong>prepared but untested</strong> and may need fixes &ndash; see <a href="#devices">Devices</a>.</div>
 			<section id="features">
 			<h2 data-t="features.title">What Zygos does</h2>
 			<div class="cards">
@@ -129,12 +128,12 @@
 			</div></section>
 			<section class="card" id="download">
 			<h2 data-t="download.title">Download</h2>
-			<p class="lead" data-t="download.lead">Zygos 0.1.0 for macOS 13 (Ventura) or newer, on Apple Silicon and Intel.</p>
+			<p class="lead" data-t="download.lead">Zygos for macOS 13 (Ventura) or newer (Apple Silicon and Intel), Windows 10 or newer and Linux. Always take the newest version from <a href="https://github.com/heptau/zygos/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
 			<h3 data-t="download.brew_title">With Homebrew</h3>
 			<pre class="code "><code>brew install --cask heptau/tap/zygos</code></pre>
 			<p data-t="download.brew_text">This also installs the command line tool as <code>zygos</code> (import, persons, MCP server, sniffing &ndash; see <a href="#import">Import &amp; AI</a>). To update: <code>brew upgrade --cask zygos</code>.</p>
 			<h3 data-t="download.github_title">From GitHub</h3>
-			<p data-t="download.github_text">Download <code>Zygos-macOS-arm64.zip</code> (Apple Silicon) or <code>Zygos-macOS-x64.zip</code> (Intel) from <a href="https://github.com/heptau/zygos/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, unzip it and move <code>Zygos.app</code> to Applications. <code>checksums.txt</code> in the release has the SHA-256 sums:</p>
+			<p data-t="download.github_text">On macOS download <code>Zygos-macOS-arm64.zip</code> (Apple Silicon) or <code>Zygos-macOS-x64.zip</code> (Intel) from <a href="https://github.com/heptau/zygos/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, unzip it and move <code>Zygos.app</code> to Applications. <code>checksums.txt</code> in the release has the SHA-256 sums:</p>
 			<pre class="code "><code>shasum -a 256 -c checksums.txt --ignore-missing</code></pre>
 			<h3 data-t="download.first_title">First start</h3>
 			<ol><li data-t="download.first.1">Zygos is signed with a local certificate and <strong>not notarized</strong>, so macOS may refuse the first launch of a downloaded copy. Right-click the app and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/Zygos.app</code>. The Homebrew cask does this for you.</li><li data-t="download.first.2">macOS asks to allow <strong>Bluetooth</strong>. Allow it: it is how Zygos hears the scale. If you decline, Zygos shows &ldquo;Bluetooth permission is missing&rdquo; in its status bar and the Privacy settings of macOS has the switch.</li><li data-t="download.first.3">Add the people of your household and, if you can, their heights (see <a href="#docs">Documentation</a>). Then step on the scale: it appears under Scales &amp; calibration and waits for your approval.</li></ol>
@@ -144,7 +143,7 @@
 			<h3 data-t="download.uninstall_title">Uninstall</h3>
 			<pre class="code "><code>brew uninstall --cask zygos          # keeps your data
 brew uninstall --zap --cask zygos    # removes the data too</code></pre>
-			<p data-t="download.other"><strong>Other systems:</strong> the code is written to run on Linux and Windows as well, but no builds are published yet.</p>
+			<p data-t="download.other"><strong>Windows:</strong> download <code>Zygos-windows-x64.zip</code> (or <code>Zygos-windows-arm64.zip</code>) from the same page, unzip it and run <code>Zygos.exe</code>. It is not signed, so SmartScreen may warn: choose More info &rarr; Run anyway. It needs Windows 10 or newer with Bluetooth LE and the WebView2 runtime (part of Windows 11). <strong>Linux:</strong> download <code>Zygos-linux-x64.tar.gz</code> (or <code>Zygos-linux-arm64.tar.gz</code>), unpack it and run <code>./zygos</code>. It needs GTK 3, WebKitGTK 4.1 (<code>libwebkit2gtk-4.1-0</code>) and a running BlueZ. The Windows and Linux builds are new and <strong>not yet tried on real hardware</strong>; data are kept in <code>%AppData%\Zygos</code> and <code>~/.local/share/zygos</code>.</p>
 			</section>
 			<section class="card" id="docs">
 			<h2 data-t="docs.title">Documentation</h2>

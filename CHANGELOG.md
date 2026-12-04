@@ -4,6 +4,12 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- Windows (x64, arm64) and Linux (x64, arm64) builds are published with each release as `Zygos-windows-*.zip` and `Zygos-linux-*.tar.gz`, next to the macOS archives and one `checksums.txt`. They are new and not yet tried on real hardware.
+
+### Changed
+- The website no longer names the current version and links to the latest release instead.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

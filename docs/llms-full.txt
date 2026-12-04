@@ -9,7 +9,7 @@ Your scale's data stay on your computer
 
 Zygos listens to the Bluetooth broadcasts of your smart scale, keeps the raw measurements in a local database and turns them into charts of weight, body composition and growth, for the whole household. No account, no cloud, no tracking.
 
-Status: version 0.1.0 for macOS. Only weighing on OKOK / Chipsea scales has been verified on a real scale. Support for all other scales is prepared but untested and may need fixes – see Devices.
+Status: for macOS, Windows and Linux. Only weighing on OKOK / Chipsea scales has been verified on a real scale. Support for all other scales is prepared but untested and may need fixes – see Devices.
 
 
 ## Features
@@ -33,7 +33,7 @@ Optionally keep a Markdown file per person in a folder you choose, and let an AI
 
 Download
 
-Zygos 0.1.0 for macOS 13 (Ventura) or newer, on Apple Silicon and Intel.
+Zygos for macOS 13 (Ventura) or newer (Apple Silicon and Intel), Windows 10 or newer and Linux. Always take the newest version from GitHub Releases.
 
 With Homebrew
 
@@ -41,7 +41,7 @@ This also installs the command line tool as zygos (import, persons, MCP server, 
 
 From GitHub
 
-Download Zygos-macOS-arm64.zip (Apple Silicon) or Zygos-macOS-x64.zip (Intel) from GitHub Releases, unzip it and move Zygos.app to Applications. checksums.txt in the release has the SHA-256 sums:
+On macOS download Zygos-macOS-arm64.zip (Apple Silicon) or Zygos-macOS-x64.zip (Intel) from GitHub Releases, unzip it and move Zygos.app to Applications. checksums.txt in the release has the SHA-256 sums:
 
 First start
 
@@ -59,7 +59,7 @@ The app is sandboxed, so its database lives in the app's container: ~/Library/Co
 
 Uninstall
 
-Other systems: the code is written to run on Linux and Windows as well, but no builds are published yet.
+Windows: download Zygos-windows-x64.zip (or Zygos-windows-arm64.zip) from the same page, unzip it and run Zygos.exe. It is not signed, so SmartScreen may warn: choose More info → Run anyway. It needs Windows 10 or newer with Bluetooth LE and the WebView2 runtime (part of Windows 11). Linux: download Zygos-linux-x64.tar.gz (or Zygos-linux-arm64.tar.gz), unpack it and run ./zygos. It needs GTK 3, WebKitGTK 4.1 (libwebkit2gtk-4.1-0) and a running BlueZ. The Windows and Linux builds are new and not yet tried on real hardware; data are kept in %AppData%\Zygos and ~/.local/share/zygos.
 
 
 ## Documentation
