@@ -29,13 +29,41 @@
 	<script type="application/ld+json">
 		{
 			"@context": "https://schema.org",
-			"@type": "SoftwareApplication",
-			"name": "Zygos",
-			"operatingSystem": "macOS",
-			"applicationCategory": "HealthApplication",
-			"description": "A local monitor of Bluetooth smart scales with import and export for AI agents.",
-			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-			"author": { "@type": "Person", "name": "Zbyněk Vanžura", "url": "https://www.80.cz/" }
+			"@graph": [
+				{
+					"@type": "WebSite",
+					"@id": "https://zygos.80.cz/#website",
+					"url": "https://zygos.80.cz/",
+					"name": "Zygos",
+					"description": "Website of Zygos, a desktop app that keeps your smart scale’s data on your computer.",
+					"inLanguage": ["en", "cs", "es", "de", "pt", "fr", "it", "pl", "nl"],
+					"publisher": { "@id": "https://zygos.80.cz/#author" }
+				},
+				{
+					"@type": "SoftwareApplication",
+					"@id": "https://zygos.80.cz/#software",
+					"name": "Zygos",
+					"url": "https://zygos.80.cz/",
+					"description": "Zygos listens to the Bluetooth broadcasts of your smart scale, keeps the raw measurements locally and shows weight, body composition and children’s growth for the whole household. No account, no cloud. Optional Markdown export and MCP server for AI agents.",
+					"applicationCategory": "HealthApplication",
+					"operatingSystem": "macOS, Windows, Linux",
+					"image": "https://zygos.80.cz/og-image.png",
+					"license": "https://opensource.org/licenses/MIT",
+					"isAccessibleForFree": true,
+					"downloadUrl": "https://github.com/heptau/zygos/releases/latest",
+					"installUrl": "https://github.com/heptau/zygos/releases/latest",
+					"codeRepository": "https://github.com/heptau/zygos",
+					"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+					"isPartOf": { "@id": "https://zygos.80.cz/#website" },
+					"author": { "@id": "https://zygos.80.cz/#author" }
+				},
+				{
+					"@type": "Person",
+					"@id": "https://zygos.80.cz/#author",
+					"name": "Zbyněk Vanžura",
+					"url": "https://www.80.cz/"
+				}
+			]
 		}
 	</script>
 
