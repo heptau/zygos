@@ -47,6 +47,7 @@ export function measurementTable(data, people, rerender) {
   tagList().then((ids) => { tagIds = ids; if (selected.size) draw(); }).catch(() => {});
   const body = h("div", {});
   const draw = () => {
+    if (view.tag !== "" && !usedTagIds().includes(view.tag)) view.tag = ""; // its last measurement lost the tag
     const rows = matching();
     const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
     view.page = Math.min(view.page, pages - 1);
@@ -60,7 +61,6 @@ export function measurementTable(data, people, rerender) {
 
   function filterBar(count) {
     const usedTags = usedTagIds();
-    if (view.tag !== "" && !usedTags.includes(view.tag)) view.tag = ""; // its last measurement lost the tag
     if (all.length <= 10 && usedTags.length === 0) return null; // a short list needs no filters
     const filtered = view.period !== "all" || view.tag !== "" || view.status !== "";
     return h("div", { class: "row table-filters" },
