@@ -94,6 +94,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr:hover td { background: var(--surface-2); }
 .table-wrap { overflow: auto; max-height: 440px; border: 1px solid var(--border); border-radius: 8px; }
 .table-wrap-full { max-height: none; }
+table.compact th, table.compact td { padding: 6px 7px; }
+table.compact th { white-space: normal; vertical-align: bottom; line-height: 1.2; }
+table.compact th.num { max-width: 88px; }
 .table-wrap table td, .table-wrap table th { border-bottom-color: var(--border); }
 
 .metric { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
@@ -128,8 +131,10 @@ dialog pre { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 50vh
 
 @media (max-width: 900px) {
   #shell { grid-template-columns: 64px 1fr; }
-  #nav a span:not(.ico):not(.badge) { display: none; }
-  #nav .nav-sub { display: none; }
+  #nav a span:not(.ico):not(.badge):not(.nav-ini) { display: none; }
+  #nav .nav-sub { margin-left: 0; }
+  #nav .nav-sub a { justify-content: center; padding: 5px 2px; font-size: 12px; font-weight: 600; }
+  #nav .nav-sub a .nav-ini { display: inline; }
   .queue-row { grid-template-columns: 1fr; }
   .grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
 }
@@ -143,6 +148,7 @@ dialog pre { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 50vh
 /* people under "People & height" in the menu */
 #nav .nav-sub { display: flex; flex-direction: column; gap: 1px; margin: 0 0 6px 26px; }
 #nav .nav-sub a { padding: 5px 10px; font-size: 13px; }
+#nav .nav-ini { display: none; }
 label.field.inline { flex-direction: row; align-items: center; gap: 8px; }
 
 /* the big weighing dialog */

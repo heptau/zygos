@@ -206,7 +206,19 @@ function chartGrid(data, win, handles, control, person) {
 }
 
 function table(data, people, rerender) {
-  const head = ["measurement.measured_at", "measurement.scale", "measurement.weight", "measurement.impedance", "chart.height", "metric.bmi", "metric.body_fat", "metric.muscle", "measurement.person", "tags.column", ""];
+  // Columns whose value is missing in every row (no impedance, no body composition) are left out, unless the
+  // user wants empty things shown; the rest stays compact because the headers may wrap onto two lines.
+  const cols = [
+    { th: "measurement.measured_at", cell: (r) => formatDateTime(r.at) },
+    { th: "measurement.scale", cell: (r) => r.scale_name },
+    { th: "measurement.weight", num: true, always: true, cell: (r) => [num(r.weight_kg, 1), r.raw_kg !== r.weight_kg ? h("span", { class: "muted small" }, ` (${num(r.raw_kg, 2)})`) : null] },
+    { th: "measurement.impedance", num: true, has: (r) => r.impedance_ohm !== null && r.impedance_ohm !== undefined, cell: (r) => r.impedance_ohm ?? "–" },
+    { th: "chart.height", num: true, has: (r) => r.height_cm !== null, cell: (r) => (r.height_cm === null ? "–" : [r.height_source === "estimated" ? "~" : "", num(r.height_cm)]) },
+    { th: "metric.bmi", num: true, has: (r) => r.metrics.bmi !== null, cell: (r) => num(r.metrics.bmi) },
+    { th: "metric.body_fat", num: true, has: (r) => r.metrics.body_fat_pct !== null, cell: (r) => num(r.metrics.body_fat_pct) },
+    { th: "metric.muscle", num: true, has: (r) => r.metrics.muscle_kg !== null, cell: (r) => num(r.metrics.muscle_kg) },
+  ].filter((c) => c.always || !c.has || state.bootstrap.show_empty || data.rows.some(c.has));
+  const head = [...cols.map((c) => h("th", { class: c.num ? "num" : "" }, t(c.th))), h("th", {}, t("measurement.person")), h("th", {}, t("tags.column")), h("th", {}, "")];
   const rows = data.rows.map((r) => {
     const select = h("select", { "aria-label": t("measurement.person"), onchange: async (ev) => {
       const v = ev.target.value;
@@ -222,14 +234,7 @@ function table(data, people, rerender) {
       h("option", { value: "unassign" }, t("measurement.unassign")),
       h("option", { value: "ignore" }, t("measurement.ignore")));
     const tr = h("tr", {},
-      h("td", {}, formatDateTime(r.at)),
-      h("td", {}, r.scale_name),
-      h("td", { class: "num" }, num(r.weight_kg, 1), r.raw_kg !== r.weight_kg ? h("span", { class: "muted small" }, ` (${num(r.raw_kg, 2)})`) : null),
-      h("td", { class: "num" }, r.impedance_ohm ?? "–"),
-      h("td", { class: "num" }, r.height_cm === null ? "–" : [r.height_source === "estimated" ? "~" : "", num(r.height_cm)]),
-      h("td", { class: "num" }, num(r.metrics.bmi)),
-      h("td", { class: "num" }, num(r.metrics.body_fat_pct)),
-      h("td", { class: "num" }, num(r.metrics.muscle_kg)),
+      cols.map((c) => h("td", { class: c.num ? "num" : "" }, c.cell(r))),
       h("td", {}, readOnly() ? (people.find((p) => p.id === r.person_id)?.name ?? "") : select, " ", tag(t(`measurement.assignment.${r.status}`), r.status === "auto" ? "info" : "")),
       h("td", {}, contextChips(r), readOnly() ? null : h("button", { class: "btn small", type: "button", title: t("tags.edit"), onclick: () => editContext(r, rerender) }, "✎")),
       h("td", {}, readOnly() ? null : h("button", { class: "btn small danger", type: "button", title: t("measurement.delete"), onclick: async () => {
@@ -245,7 +250,7 @@ function table(data, people, rerender) {
     return tr;
   });
   const note = data.total > data.rows.length ? h("p", { class: "hint" }, `${data.rows.length} / ${data.total}`) : null;
-  return h("div", {}, h("div", { class: "table-wrap table-wrap-full" },h("table", {}, h("thead", {}, h("tr", {}, head.map((k, i) => h("th", { class: i >= 2 && i <= 7 ? "num" : "" }, k ? t(k) : "")))), h("tbody", {}, rows))), note);
+  return h("div", {}, h("div", { class: "table-wrap table-wrap-full" }, h("table", { class: "compact" }, h("thead", {}, h("tr", {}, head)), h("tbody", {}, rows))), note);
 }
 
 // Under the height: where it comes from and, for a child, where the newest measured height lies on the WHO curve.

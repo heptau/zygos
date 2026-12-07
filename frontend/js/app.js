@@ -65,15 +65,22 @@ async function personFor(arg) {
   return (people.find((p) => p.id === want) ?? people[0])?.id ?? null;
 }
 
+const initials = (name) => {
+  const words = String(name).trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : [words[0] ?? "?"];
+  return letters.map((w) => [...w][0].toUpperCase()).join("");
+};
+
 // The people in the menu, each linking to their own overview.
 async function renderNavPeople(activeId) {
   const box = document.getElementById("nav-people");
   let people = [];
   try { people = await api.People(); } catch { return; }
   if (activeId === undefined) activeId = current?.id === "overview" ? await personFor(currentArg) : null;
+  // In the narrow menu only the initials fit; the full name stays as the tooltip.
   box.replaceChildren(...people.map((p) => h("a", {
-    href: `#person/${p.id}`, class: p.id === activeId ? "active" : "",
-  }, p.name)));
+    href: `#person/${p.id}`, class: p.id === activeId ? "active" : "", title: p.name,
+  }, h("span", { class: "nav-full" }, p.name), h("span", { class: "nav-ini", "aria-hidden": "true" }, initials(p.name)))));
   for (const a of document.querySelectorAll("#nav > a")) a.classList.toggle("active", a.dataset.view === current?.id && current.id !== "overview");
 }
 
