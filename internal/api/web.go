@@ -21,7 +21,7 @@ const (
 // folders, login item).
 var WebBlocked = []string{
 	"ChooseExportFolder", "ClearExportFolder", "ChooseBackupFolder", "ClearBackupFolder",
-	"BackupDatabase", "ReadImportFile", "SetLaunchAtLogin", "WebServer", "SetWebServer",
+	"BackupDatabase", "ExportMeasurementsCSV", "ReadImportFile", "SetLaunchAtLogin", "WebServer", "SetWebServer",
 }
 
 // WebWrite are the methods that change data or settings; the web interface refuses them in read-only

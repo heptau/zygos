@@ -46,7 +46,7 @@ type OverviewDTO struct {
 	Series SeriesDTO        `json:"series"`
 }
 
-const maxOverviewRows = 300
+const maxOverviewRows = 2000 // the table filters and pages these in the GUI; the charts always get everything
 
 func (a *API) deviceMap() (map[int64]store.Device, error) {
 	devs, err := a.st.ListDevices(ctx())

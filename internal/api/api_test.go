@@ -912,3 +912,25 @@ func TestHeightPercentileInTheOverview(t *testing.T) {
 		t.Errorf("a very short child: %+v", p)
 	}
 }
+
+func TestExportMeasurementsCSV(t *testing.T) {
+	a, h, _ := newAPI(t)
+	jan := person(t, a, "Jan", "M", "1985-03-02")
+	noErr(t, a.SaveHeight(jan.ID, "2024-01-10", 180))
+	ok(a.AddMeasurement(MeasurementInput{PersonID: &jan.ID, WeightKg: 83.5, MeasuredAt: "2025-12-15T10:00", Tags: []string{"evening"}, Note: "a, b"}))
+	h.saveTo = filepath.Join(t.TempDir(), "out.csv")
+	if p := ok(a.ExportMeasurementsCSV(jan.ID)); p != h.saveTo {
+		t.Fatalf("path %q", p)
+	}
+	raw, err := os.ReadFile(h.saveTo)
+	noErr(t, err)
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(lines) != 2 || !strings.HasPrefix(lines[0], "measured_at,scale,weight_kg") ||
+		!strings.HasPrefix(lines[1], "2025-12-15T10:00:00,manual entry,83.50,83.50,") || !strings.HasSuffix(lines[1], `manual,evening,"a, b"`) {
+		t.Errorf("csv:\n%s", raw)
+	}
+	h.cancel = true
+	if p := ok(a.ExportMeasurementsCSV(jan.ID)); p != "" {
+		t.Errorf("cancelled export wrote %q", p)
+	}
+}
