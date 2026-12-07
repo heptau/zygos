@@ -1,11 +1,11 @@
 import { t, tn, formatDateTime } from "../../i18n.js";
 import { api } from "../api.js";
-import { h, clear, num, tag, showError, toast, confirmDialog, quietFor, removeAnimated } from "../ui.js";
+import { h, clear, num, tag, showError } from "../ui.js";
 import { lineChart, legend, movingAverage } from "../charts.js";
 import { state, readOnly, selectPerson, selectRange, selectSmoothing, cssVar } from "../state.js";
 import { DAY, MIN_SPAN, clampWindow, zoomWindow, presetWindow, extentOf, dateValue, parseDateValue, navigator } from "../timewindow.js";
 import { openMeasurementDialog } from "../measurement-dialog.js";
-import { contextChips, editContext } from "../tags.js";
+import { measurementTable } from "../measurement-table.js";
 
 const RANGES = [["30d", 30], ["90d", 90], ["1y", 365], ["2y", 730], ["5y", 1825], ["all", null]];
 const SMOOTHING = ["line", "7", "14", "30", "90"]; // "line" joins the measurements, a number is the moving average window in days
@@ -37,7 +37,7 @@ export const view = {
     }
 
     chartsSection(el, data, person, rerender);
-    el.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, t("measurement.latest")), table(data, people, rerender)));
+    el.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, t("measurement.latest")), measurementTable(data, people, rerender)));
     el.append(h("p", { class: "hint" }, t("metric.estimate_note")));
     el.scrollTop = top;
   },
@@ -203,54 +203,6 @@ function chartGrid(data, win, handles, control, person) {
     if (control) handles.push(chart);
   }
   return grid;
-}
-
-function table(data, people, rerender) {
-  // Columns whose value is missing in every row (no impedance, no body composition) are left out, unless the
-  // user wants empty things shown; the rest stays compact because the headers may wrap onto two lines.
-  const cols = [
-    { th: "measurement.measured_at", cell: (r) => formatDateTime(r.at) },
-    { th: "measurement.scale", cell: (r) => r.scale_name },
-    { th: "measurement.weight", num: true, always: true, cell: (r) => [num(r.weight_kg, 1), r.raw_kg !== r.weight_kg ? h("span", { class: "muted small" }, ` (${num(r.raw_kg, 2)})`) : null] },
-    { th: "measurement.impedance", num: true, has: (r) => r.impedance_ohm !== null && r.impedance_ohm !== undefined, cell: (r) => r.impedance_ohm ?? "–" },
-    { th: "chart.height", num: true, has: (r) => r.height_cm !== null, cell: (r) => (r.height_cm === null ? "–" : [r.height_source === "estimated" ? "~" : "", num(r.height_cm)]) },
-    { th: "metric.bmi", num: true, has: (r) => r.metrics.bmi !== null, cell: (r) => num(r.metrics.bmi) },
-    { th: "metric.body_fat", num: true, has: (r) => r.metrics.body_fat_pct !== null, cell: (r) => num(r.metrics.body_fat_pct) },
-    { th: "metric.muscle", num: true, has: (r) => r.metrics.muscle_kg !== null, cell: (r) => num(r.metrics.muscle_kg) },
-  ].filter((c) => c.always || !c.has || state.bootstrap.show_empty || data.rows.some(c.has));
-  const head = [...cols.map((c) => h("th", { class: c.num ? "num" : "" }, t(c.th))), h("th", {}, t("measurement.person")), h("th", {}, t("tags.column")), h("th", {}, "")];
-  const rows = data.rows.map((r) => {
-    const select = h("select", { "aria-label": t("measurement.person"), onchange: async (ev) => {
-      const v = ev.target.value;
-      try {
-        if (v === "unassign") await api.SetAssignment(r.id, null, "unassigned");
-        else if (v === "ignore") await api.SetAssignment(r.id, null, "ignored");
-        else await api.SetAssignment(r.id, Number(v), "manual");
-        toast(t("common.save") + " ✓");
-        rerender();
-      } catch (e) { showError(e); rerender(); }
-    } },
-      people.map((p) => h("option", { value: p.id, selected: p.id === r.person_id }, p.name)),
-      h("option", { value: "unassign" }, t("measurement.unassign")),
-      h("option", { value: "ignore" }, t("measurement.ignore")));
-    const tr = h("tr", {},
-      cols.map((c) => h("td", { class: c.num ? "num" : "" }, c.cell(r))),
-      h("td", {}, readOnly() ? (people.find((p) => p.id === r.person_id)?.name ?? "") : select, " ", tag(t(`measurement.assignment.${r.status}`), r.status === "auto" ? "info" : "")),
-      h("td", {}, contextChips(r), readOnly() ? null : h("button", { class: "btn small", type: "button", title: t("tags.edit"), onclick: () => editContext(r, rerender) }, "✎")),
-      h("td", {}, readOnly() ? null : h("button", { class: "btn small danger", type: "button", title: t("measurement.delete"), onclick: async () => {
-        if (!(await confirmDialog(t("measurement.delete_confirm"), { danger: true }))) return;
-        try {
-          quietFor(); // the row just goes away; the page is not redrawn, so the next one can be deleted at once
-          await api.DeleteMeasurement(r.id);
-          const body = tr.parentElement;
-          await removeAnimated(tr);
-          if (body && body.children.length === 0) rerender();
-        } catch (e) { showError(e); }
-      } }, "×")));
-    return tr;
-  });
-  const note = data.total > data.rows.length ? h("p", { class: "hint" }, `${data.rows.length} / ${data.total}`) : null;
-  return h("div", {}, h("div", { class: "table-wrap table-wrap-full" }, h("table", { class: "compact" }, h("thead", {}, h("tr", {}, head)), h("tbody", {}, rows))), note);
 }
 
 // Under the height: where it comes from and, for a child, where the newest measured height lies on the WHO curve.

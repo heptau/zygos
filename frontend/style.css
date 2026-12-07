@@ -189,3 +189,7 @@ tr.removing td, tr.removing td * { transition: all .28s ease; opacity: 0; font-s
 @media (max-width: 900px) { .timebar .date-range { display: none; } }
 
 #nav a[hidden] { display: none; }
+
+/* filters and paging of the measurements table */
+.table-filters { margin-bottom: 10px; }
+.pager { justify-content: center; margin-top: 10px; }
