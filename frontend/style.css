@@ -132,8 +132,9 @@ dialog pre { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 50vh
 @media (max-width: 900px) {
   #shell { grid-template-columns: 64px 1fr; }
   #nav a span:not(.ico):not(.badge):not(.nav-ini) { display: none; }
-  #nav .nav-sub { margin-left: 0; }
-  #nav .nav-sub a { justify-content: center; padding: 5px 2px; font-size: 12px; font-weight: 600; }
+  #nav > #nav-people { margin-left: 0; } /* the initials sit right under the icons, grey so they read as sub-items */
+  #nav > .nav-sub a { justify-content: flex-start; padding: 4px 10px; font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--muted) 65%, var(--surface)); }
+  #nav > .nav-sub a.active { color: var(--accent); }
   #nav .nav-sub a .nav-ini { display: inline; }
   .queue-row { grid-template-columns: 1fr; }
   .grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
