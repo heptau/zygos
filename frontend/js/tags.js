@@ -1,7 +1,7 @@
 // Tags and a note on a measurement: the context that explains a jump of weight.
 import { t } from "../i18n.js";
 import { api } from "./api.js";
-import { h, modal, showError, toast } from "./ui.js";
+import { h, modal, showError, toast, quietFor } from "./ui.js";
 
 let vocabulary = null;
 
@@ -26,7 +26,7 @@ export function contextChips(m) {
     m.note ? h("span", { class: "muted small", title: m.note }, m.note) : null);
 }
 
-/** Dialog to change the tags and the note of a stored measurement. */
+/** Dialog to change the tags and the note of a stored measurement; `onDone({tags, note})` gets the saved values. */
 export async function editContext(m, onDone) {
   let picker;
   try { picker = await tagPicker(m.tags ?? []); } catch (e) { return showError(e); }
@@ -38,9 +38,11 @@ export async function editContext(m, onDone) {
       { label: t("common.cancel") },
       { label: t("common.save"), kind: "primary", onClick: async () => {
         try {
-          await api.SetMeasurementContext(m.id, picker.get(), note.value);
+          const tags = picker.get();
+          quietFor(); // the caller shows the result itself; the data:changed event must not redraw the page
+          await api.SetMeasurementContext(m.id, tags, note.value);
           toast(t("common.save") + " ✓");
-          onDone?.();
+          onDone?.({ tags, note: note.value });
         } catch (e) { showError(e); return false; }
       } },
     ],

@@ -32,7 +32,7 @@ export function measurementTable(data, people, rerender) {
   const personId = data.person.id;
   if (view.personId !== personId) { Object.assign(view, { personId, period: "all", tag: "", status: "", page: 0 }); selected.clear(); }
   const all = data.rows; // newest first
-  const usedTags = [...new Set(all.flatMap((r) => r.tags ?? []))].sort();
+  const usedTagIds = () => [...new Set(all.flatMap((r) => r.tags ?? []))].sort();
   const newest = all.length ? Date.parse(all[0].at) : 0;
 
   const matching = () => {
@@ -59,6 +59,8 @@ export function measurementTable(data, people, rerender) {
     options.map(([v, text]) => h("option", { value: v, selected: v === value }, text)));
 
   function filterBar(count) {
+    const usedTags = usedTagIds();
+    if (view.tag !== "" && !usedTags.includes(view.tag)) view.tag = ""; // its last measurement lost the tag
     if (all.length <= 10 && usedTags.length === 0) return null; // a short list needs no filters
     const filtered = view.period !== "all" || view.tag !== "" || view.status !== "";
     return h("div", { class: "row table-filters" },
@@ -151,7 +153,7 @@ export function measurementTable(data, people, rerender) {
       readOnly() ? null : h("td", { class: "check" }, box),
       cols.map((c) => h("td", { class: c.num ? "num" : "", dataset: { label: t(c.th) } }, c.cell(r))),
       h("td", { dataset: { label: t("measurement.person") } }, readOnly() ? (people.find((p) => p.id === r.person_id)?.name ?? "") : person, " ", tag(t(`measurement.assignment.${r.status}`), r.status === "auto" ? "info" : "")),
-      h("td", { dataset: { label: t("tags.column") } }, contextChips(r), readOnly() ? null : h("button", { class: "btn small", type: "button", title: t("tags.edit"), onclick: () => editContext(r, rerender) }, "✎")),
+      h("td", { dataset: { label: t("tags.column") } }, contextChips(r), readOnly() ? null : h("button", { class: "btn small", type: "button", title: t("tags.edit"), onclick: () => editContext(r, (upd) => { r.tags = upd.tags; r.note = upd.note; draw(); }) }, "✎")),
       h("td", { class: "actions" }, readOnly() ? null : h("button", { class: "btn small danger", type: "button", title: t("measurement.delete"), onclick: async () => {
         if (!(await confirmDialog(t("measurement.delete_confirm"), { danger: true }))) return;
         try {
