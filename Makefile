@@ -112,8 +112,8 @@ dist: dist-mac dist-windows dist-linux
 		Zygos-windows-x64.zip Zygos-windows-arm64.zip Zygos-linux-x64.tar.gz Zygos-linux-arm64.tar.gz > checksums.txt
 	scripts/gen_cask.sh
 
-# Non-breaking spaces, proper quotes and dashes in the website texts (brew install heptau/tap/typolima).
-# Typolima works on HTML, so scripts/typolima.py feeds it the dictionaries of docs/lang/*.js. Idempotent.
+# Non-breaking spaces, proper quotes and dashes in the website texts (brew install heptau/tap/typolima, version 1.4.0 or newer).
+# Typolima 1.4.0+ fixes the dictionaries of docs/lang/*.js directly; scripts/typolima.py drives it and syncs index.html. Idempotent.
 typolima:
 	python3 scripts/typolima.py $(ARGS)
 

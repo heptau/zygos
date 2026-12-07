@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Typographic polish of the website with Typolima (https://typolima.80.cz).
+"""Typographic polish of the website with Typolima (https://typolima.80.cz), version 1.4.0 or newer.
 
     make typolima            # rewrite docs/lang/*.js, then docs/index.html and docs/404.html, in place
     make typolima ARGS=--check   # change nothing, fail if a file would change
 
-Typolima works on HTML, not on JavaScript. The translations of the website live in docs/lang/<code>.js as
-one `"key": "value",` line each (the values are HTML fragments), so this script wraps every value in a
-<div data-k="key"> in a temporary HTML file, lets Typolima fix it with the language of the file and writes
-the result back. Only the value lines of the dictionaries change; non-breaking spaces are written as
-\\u00a0 / \\u202f so they stay visible in the source. The English default texts of docs/index.html are
-copied from the polished lang/en.js, so `go test ./internal/docscheck` still finds them equal.
+Typolima fixes the translation dictionaries docs/lang/<code>.js directly (since 1.4.0 it understands JavaScript:
+the values of object properties are polished, keys and code are left alone), with the language of the file name.
+Non-breaking spaces are written as \\u00a0 / \\u202f so they stay visible in the source. The English default texts of
+docs/index.html are copied from the polished lang/en.js, so `go test ./internal/docscheck` still finds them equal.
 The script is idempotent: running it again changes nothing.
 """
 import json
@@ -26,38 +24,18 @@ PAGES = {"404.html": "en"}  # Typolima edits these directly; index.html is synch
 
 
 def run_typolima(path, lang):
-    # One pass does not always reach the end (after "for" gets its non-breaking space, "the" in "for the whole"
-    # is only seen by the next pass), so run until the file stops changing.
-    for _ in range(6):
-        before = path.read_bytes()
-        r = subprocess.run(["typolima", str(path), "--lang", lang, "--in-place", "--preserve-format"],
-                           capture_output=True, text=True)
-        if r.returncode != 0:
-            sys.exit(f"typolima failed on {path}: {r.stderr or r.stdout}")
-        if path.read_bytes() == before:
-            return
-    sys.exit(f"typolima does not settle on {path}")
+    r = subprocess.run(["typolima", str(path), "--lang", lang, "--in-place", "--preserve-format"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit(f"typolima failed on {path}: {r.stderr or r.stdout}")
 
 
-def encode(s):
-    # Keep the text readable (no \uXXXX for letters) but make the invisible spaces visible.
-    return json.dumps(s, ensure_ascii=False).replace("\u00a0", "\\u00a0").replace("\u202f", "\\u202f")
-
-
-def polish_dictionary(path, lang, tmp):
-    lines = path.read_text(encoding="utf-8").split("\n")
-    rows = [(i, LINE.match(l)) for i, l in enumerate(lines)]
-    rows = [(i, m) for i, m in rows if m]
-    page = pathlib.Path(tmp) / f"{lang}.html"
-    page.write_text("<!doctype html><html><body>\n" + "\n".join(
-        f'<div data-k="{i}">{json.loads(m.group(2))}</div>' for i, m in rows) + "\n</body></html>\n", encoding="utf-8")
-    run_typolima(page, lang)
-    fixed = dict(re.findall(r'^<div data-k="(\d+)">(.*)</div>$', page.read_text(encoding="utf-8"), re.M))
-    if len(fixed) != len(rows):
-        sys.exit(f"{path}: expected {len(rows)} values back from Typolima, got {len(fixed)}")
-    for i, m in rows:
-        lines[i] = m.group(1) + encode(fixed[str(i)]) + m.group(3)
-    return "\n".join(lines)
+def polish_dictionary(path, tmp):
+    """Polish a copy of one dictionary in the temporary directory and return the new text."""
+    work = pathlib.Path(tmp) / path.name
+    shutil.copy(path, work)
+    run_typolima(work, path.stem)
+    return work.read_text(encoding="utf-8")
 
 
 def english_values(dictionary_text):
@@ -100,6 +78,9 @@ def main():
     check = "--check" in sys.argv[1:]
     if not shutil.which("typolima"):
         sys.exit("typolima is not installed: brew install heptau/tap/typolima")
+    version = subprocess.run(["typolima", "--version"], capture_output=True, text=True).stdout.split()[-1]
+    if tuple(int(x) for x in re.findall(r"\d+", version)[:3]) < (1, 4, 0):
+        sys.exit(f"typolima {version} cannot polish JavaScript, need 1.4.0 or newer: brew upgrade typolima")
     changed = []
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
@@ -114,7 +95,7 @@ def main():
                     shutil.copy(dst, src)
         en = {}
         for path in sorted((DOCS / "lang").glob("*.js")):
-            new = polish_dictionary(path, path.stem, tmp)
+            new = polish_dictionary(path, tmp)
             if path.stem == "en":
                 en = english_values(new)
             if new != path.read_text(encoding="utf-8"):
