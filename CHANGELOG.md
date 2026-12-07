@@ -4,6 +4,8 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
 ### Added
 - The table of measurements can be filtered (period, context, assignment) and is paged (50 rows); several measurements can be ticked and assigned, given a context or deleted at once.
 - "Export CSV" in the overview of a person saves all their measurements (corrected weight, computed metrics) as a CSV file.
