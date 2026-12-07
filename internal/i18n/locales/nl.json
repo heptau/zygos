@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "De {n} geselecteerde metingen verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "table.bulk.done": "gedaan voor {n}",
   "table.bulk.selected": "Geselecteerd: {n}",
+  "table.export_csv": "CSV exporteren",
+  "table.export_done": "Opgeslagen:",
   "table.filter.any_status": "Elke toewijzing",
   "table.filter.any_tag": "Elke context",
   "table.filter.period": "Periode",

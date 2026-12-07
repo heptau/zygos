@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "Die {n} ausgewählten Messungen löschen? Das lässt sich nicht rückgängig machen.",
   "table.bulk.done": "für {n} erledigt",
   "table.bulk.selected": "Ausgewählt: {n}",
+  "table.export_csv": "CSV exportieren",
+  "table.export_done": "Gespeichert:",
   "table.filter.any_status": "Jede Zuordnung",
   "table.filter.any_tag": "Jeder Kontext",
   "table.filter.period": "Zeitraum",

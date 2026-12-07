@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "Eliminare le {n} misurazioni selezionate? L'operazione non può essere annullata.",
   "table.bulk.done": "fatto per {n}",
   "table.bulk.selected": "Selezionate: {n}",
+  "table.export_csv": "Esporta CSV",
+  "table.export_done": "Salvato:",
   "table.filter.any_status": "Qualsiasi assegnazione",
   "table.filter.any_tag": "Qualsiasi contesto",
   "table.filter.period": "Periodo",

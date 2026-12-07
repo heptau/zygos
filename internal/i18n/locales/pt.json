@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "Excluir as {n} medições selecionadas? Isso não pode ser desfeito.",
   "table.bulk.done": "feito em {n}",
   "table.bulk.selected": "Selecionadas: {n}",
+  "table.export_csv": "Exportar CSV",
+  "table.export_done": "Salvo:",
   "table.filter.any_status": "Qualquer atribuição",
   "table.filter.any_tag": "Qualquer contexto",
   "table.filter.period": "Período",

@@ -294,6 +294,8 @@
   "table.bulk.delete_confirm": "Usunąć zaznaczone pomiary ({n})? Tej operacji nie można cofnąć.",
   "table.bulk.done": "wykonano dla {n}",
   "table.bulk.selected": "Zaznaczono: {n}",
+  "table.export_csv": "Eksportuj CSV",
+  "table.export_done": "Zapisano:",
   "table.filter.any_status": "Dowolne przypisanie",
   "table.filter.any_tag": "Dowolny kontekst",
   "table.filter.period": "Okres",

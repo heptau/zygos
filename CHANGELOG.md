@@ -4,6 +4,16 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- The table of measurements can be filtered (period, context, assignment) and is paged (50 rows); several measurements can be ticked and assigned, given a context or deleted at once.
+- "Export CSV" in the overview of a person saves all their measurements (corrected weight, computed metrics) as a CSV file.
+
+### Changed
+- The measurements table is narrower: columns without any value (no impedance, no body composition) are left out unless empty items are shown, headers wrap, and in a narrow window every measurement is a small card. The table grows with the page instead of having its own scrollbar.
+- In the narrow menu the people are shown by their initials, in grey under the icons.
+- Changes of a measurement (context, new weighing, assignment) show up on the page at once without a blank flash and without losing the scroll position; a new weighing is also shown while the weighing dialog is open.
+- The unassigned queue uses one compact line per measurement.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "Supprimer les {n} mesures sélectionnées ? Cette action est irréversible.",
   "table.bulk.done": "fait pour {n}",
   "table.bulk.selected": "Sélectionnées : {n}",
+  "table.export_csv": "Exporter en CSV",
+  "table.export_done": "Enregistré :",
   "table.filter.any_status": "Toute attribution",
   "table.filter.any_tag": "Tout contexte",
   "table.filter.period": "Période",

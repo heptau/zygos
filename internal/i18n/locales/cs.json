@@ -294,6 +294,8 @@
   "table.bulk.delete_confirm": "Smazat vybraná měření ({n})? Nelze vrátit zpět.",
   "table.bulk.done": "provedeno u {n}",
   "table.bulk.selected": "Vybráno: {n}",
+  "table.export_csv": "Exportovat CSV",
+  "table.export_done": "Uloženo:",
   "table.filter.any_status": "Jakékoli přiřazení",
   "table.filter.any_tag": "Jakákoli souvislost",
   "table.filter.period": "Období",

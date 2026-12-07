@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "¿Eliminar las {n} mediciones seleccionadas? No se puede deshacer.",
   "table.bulk.done": "hecho en {n}",
   "table.bulk.selected": "Seleccionadas: {n}",
+  "table.export_csv": "Exportar CSV",
+  "table.export_done": "Guardado:",
   "table.filter.any_status": "Cualquier asignación",
   "table.filter.any_tag": "Cualquier contexto",
   "table.filter.period": "Periodo",

@@ -291,6 +291,8 @@
   "table.bulk.delete_confirm": "Delete the {n} selected measurements? This cannot be undone.",
   "table.bulk.done": "done for {n}",
   "table.bulk.selected": "Selected: {n}",
+  "table.export_csv": "Export CSV",
+  "table.export_done": "Saved:",
   "table.filter.any_status": "Any assignment",
   "table.filter.any_tag": "Any context",
   "table.filter.period": "Period",

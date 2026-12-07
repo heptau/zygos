@@ -1,6 +1,6 @@
 import { t, tn, formatDateTime } from "../../i18n.js";
 import { api } from "../api.js";
-import { h, clear, num, tag, showError } from "../ui.js";
+import { h, clear, num, tag, showError, toast } from "../ui.js";
 import { lineChart, legend, movingAverage } from "../charts.js";
 import { state, readOnly, selectPerson, selectRange, selectSmoothing, cssVar } from "../state.js";
 import { DAY, MIN_SPAN, clampWindow, zoomWindow, presetWindow, extentOf, dateValue, parseDateValue, navigator } from "../timewindow.js";
@@ -28,6 +28,9 @@ export const view = {
     clear(el);
 
     el.append(h("div", { class: "page-head" }, h("h1", {}, person.name), h("span", { class: "spacer" }),
+      window.__zygosWeb ? null : h("button", { class: "btn", type: "button", onclick: async () => {
+        try { const path = await api.ExportMeasurementsCSV(person.id); if (path) toast(`${t("table.export_done")} ${path}`); } catch (e) { showError(e); }
+      } }, t("table.export_csv")),
       readOnly() ? null : h("button", { class: "btn primary", type: "button", onclick: () => openMeasurementDialog({ personId: person.id, onDone: rerender }) }, t("measurement.add"))));
 
     if (data.rows.length === 0) {
