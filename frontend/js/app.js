@@ -84,9 +84,11 @@ function onDataChanged() {
   renderNavPeople();
   if (!current?.autoRefresh || Date.now() < quiet.until) return;
   clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(async () => {
+  refreshTimer = setTimeout(async function attempt() {
     const typing = main.contains(document.activeElement) && document.activeElement.matches("input, textarea, select");
-    if (typing || document.querySelector("dialog[open]")) return;
+    // The weighing dialog only shows a number; the page behind it may be redrawn. Any other dialog or typing
+    // postpones the redraw (it is retried, not dropped), so a new measurement always shows up without a reload.
+    if (typing || document.querySelector("dialog[open]:not(.live)")) { refreshTimer = setTimeout(attempt, 800); return; }
     const top = main.scrollTop;
     try { await current.render(main, currentArg); main.scrollTop = top; } catch (e) { showError(e); }
   }, 150);

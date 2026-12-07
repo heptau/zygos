@@ -93,6 +93,7 @@ th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: upp
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr:hover td { background: var(--surface-2); }
 .table-wrap { overflow: auto; max-height: 440px; border: 1px solid var(--border); border-radius: 8px; }
+.table-wrap-full { max-height: none; }
 .table-wrap table td, .table-wrap table th { border-bottom-color: var(--border); }
 
 .metric { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }

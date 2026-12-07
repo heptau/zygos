@@ -14,16 +14,18 @@ export const view = {
   autoRefresh: true,
   async render(el, arg) {
     const people = await api.People();
-    clear(el);
     if (people.length === 0) {
+      clear(el);
       el.append(h("div", { class: "card empty" }, t("person.none"), h("div", {}, h("a", { href: "#people" }, t("person.add")))));
       return;
     }
     const want = Number(arg) || state.personId;
     const person = people.find((p) => p.id === want) ?? people[0];
     selectPerson(person.id);
-    const data = await api.Overview(person.id);
+    const data = await api.Overview(person.id); // fetch everything first, so the page is never blank while waiting
     const rerender = () => view.render(el, arg).catch(showError);
+    const top = el.scrollTop; // redrawing in place keeps the reader where they were
+    clear(el);
 
     el.append(h("div", { class: "page-head" }, h("h1", {}, person.name), h("span", { class: "spacer" }),
       readOnly() ? null : h("button", { class: "btn primary", type: "button", onclick: () => openMeasurementDialog({ personId: person.id, onDone: rerender }) }, t("measurement.add"))));
@@ -37,6 +39,7 @@ export const view = {
     chartsSection(el, data, person, rerender);
     el.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, t("measurement.latest")), table(data, people, rerender)));
     el.append(h("p", { class: "hint" }, t("metric.estimate_note")));
+    el.scrollTop = top;
   },
 };
 
@@ -242,7 +245,7 @@ function table(data, people, rerender) {
     return tr;
   });
   const note = data.total > data.rows.length ? h("p", { class: "hint" }, `${data.rows.length} / ${data.total}`) : null;
-  return h("div", {}, h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((k, i) => h("th", { class: i >= 2 && i <= 7 ? "num" : "" }, k ? t(k) : "")))), h("tbody", {}, rows))), note);
+  return h("div", {}, h("div", { class: "table-wrap table-wrap-full" },h("table", {}, h("thead", {}, h("tr", {}, head.map((k, i) => h("th", { class: i >= 2 && i <= 7 ? "num" : "" }, k ? t(k) : "")))), h("tbody", {}, rows))), note);
 }
 
 // Under the height: where it comes from and, for a child, where the newest measured height lies on the WHO curve.
