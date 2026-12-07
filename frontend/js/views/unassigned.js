@@ -29,15 +29,15 @@ export const view = {
     if (people.length === 0 && !readOnly()) el.append(h("div", { class: "card empty" }, t("person.none"), h("div", {}, h("a", { href: "#people" }, t("person.add")))));
     if (!readOnly()) el.append(h("p", { class: "hint" }, t("unassigned.ignore_hint")));
 
-    const list = h("div", { class: "stack" });
+    const list = h("div", { class: "queue-list" });
     for (const q of queue) {
       const m = q.measurement;
       const best = q.candidates[0];
-      const hint = best ? h("div", {}, t("matcher.hint", { name: best.name, diff: num(best.diff_kg) }), h("div", { class: "hint" }, t(`matcher.reason.${q.reason}`))) : h("div", { class: "hint" }, t(`matcher.reason.${q.reason}`));
+      const hint = best ? h("div", { class: "queue-hint" }, t("matcher.hint", { name: best.name, diff: num(best.diff_kg) }), h("div", { class: "hint" }, t(`matcher.reason.${q.reason}`))) : h("div", { class: "hint queue-hint" }, t(`matcher.reason.${q.reason}`));
       const assign = async (id, personId, status) => {
         try { await api.SetAssignment(id, personId, status); rerender(); } catch (e) { showError(e); }
       };
-      const buttons = h("div", { class: "row" },
+      const buttons = h("div", { class: "row queue-actions" },
         people.map((p) => h("button", { class: `btn ${best && best.person_id === p.id ? "primary" : ""}`, type: "button", onclick: () => assign(m.id, p.id, "manual") }, p.name)),
         h("button", { class: "btn", type: "button", onclick: () => assign(m.id, null, "ignored") }, t("measurement.ignore")),
         h("button", { class: "btn", type: "button", title: t("tags.edit"), onclick: () => editContext(m, rerender) }, "✎"),

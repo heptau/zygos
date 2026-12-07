@@ -114,8 +114,12 @@ table.compact th.num { max-width: 88px; }
 .legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
 .legend i.dashed { border-top-style: dashed; }
 
-.queue-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px 16px; align-items: center; }
-.queue-row > :last-child { grid-column: 1 / -1; }
+/* one compact line per waiting measurement; hint and buttons wrap under it when the window is narrow */
+.queue-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; }
+.queue-row > :first-child { flex: 0 0 150px; }
+.queue-row > .queue-hint { flex: 1 1 220px; min-width: 0; }
+.queue-row > .queue-actions { flex: 0 1 auto; margin-left: auto; }
+.queue-list > * + * { margin-top: 8px; }
 .queue-row .weight { font-size: 22px; font-weight: 650; }
 .hint { font-size: 12px; color: var(--muted); }
 
@@ -136,7 +140,6 @@ dialog pre { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 50vh
   #nav > .nav-sub a { justify-content: flex-start; padding: 4px 10px; font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--muted) 65%, var(--surface)); }
   #nav > .nav-sub a.active { color: var(--accent); }
   #nav .nav-sub a .nav-ini { display: inline; }
-  .queue-row { grid-template-columns: 1fr; }
   .grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
 }
 
