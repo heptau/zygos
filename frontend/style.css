@@ -193,3 +193,6 @@ tr.removing td, tr.removing td * { transition: all .28s ease; opacity: 0; font-s
 /* filters and paging of the measurements table */
 .table-filters { margin-bottom: 10px; }
 .pager { justify-content: center; margin-top: 10px; }
+.bulk-bar { margin-bottom: 10px; padding: 8px 10px; background: var(--accent-soft); border-radius: 8px; }
+table th.check, table td.check { width: 28px; padding-right: 0; }
+tr.selected td { background: var(--accent-soft); }
