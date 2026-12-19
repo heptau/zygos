@@ -9,6 +9,7 @@
     "productName": "Zygos",
     "productVersion": "0.4.0",
     "copyright": "Copyright (c) 2026 Zbyněk Vanžura",
-    "comments": "Local BLE smart-scale monitor"
+    "comments": "Local BLE smart-scale monitor",
+    "companyName": "heptau"
   }
 }

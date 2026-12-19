@@ -15,7 +15,7 @@ LOCAL_SIGN_CERT_NAME = Zygos Local Signing
 MAC_SIGN_IDENTITY ?= $(LOCAL_SIGN_CERT_NAME)
 MAC_ARCH ?= arm64
 
-.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac dist-windows dist-linux dist typolima cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
+.PHONY: help test test-js vet check build-mac-arm64 build-mac-intel dist-mac dist-windows dist-windows-installer winget dist-linux dist typolima cask prepare-release release _build_mac _ensure_wails _ensure_local_signing_cert
 
 help:
 	@echo "  make test              - go test ./..."
@@ -25,6 +25,8 @@ help:
 	@echo "  make build-mac-intel   - sandboxed, signed build/bin/Zygos.app (Intel)"
 	@echo "  make dist-mac          - both macOS archives in build/dist"
 	@echo "  make dist-windows      - Windows zips (x64, arm64) in build/dist (cross-compiled)"
+	@echo "  make dist-windows-installer - Windows NSIS installer (x64+arm64, needs Docker) for winget"
+	@echo "  make winget            - winget manifests in build/dist/winget (from checksums.txt)"
 	@echo "  make dist-linux        - Linux tar.gz (x64, arm64) in build/dist (built in Docker)"
 	@echo "  make dist              - all of the above + checksums + Homebrew cask"
 	@echo "  make typolima          - typographic polish of the website with Typolima (ARGS=--check only reports)"
@@ -102,15 +104,24 @@ dist-windows: _ensure_wails
 		( cd $(BUILD_DIR)/bin && zip -q -FS "../../$(DIST)/Zygos-windows-$$name.zip" Zygos.exe ) || exit 1; \
 	done
 
+# One NSIS installer with both architectures: what winget installs (scripts/build_windows_installer.sh, needs Docker).
+dist-windows-installer: _ensure_wails
+	scripts/build_windows_installer.sh
+
+# winget-pkgs manifests for that installer (needs build/dist/checksums.txt).
+winget:
+	scripts/gen_winget_manifest.sh
+
 # Linux needs CGO with GTK and WebKitGTK, so it is built in Docker (scripts/build_linux.sh).
 dist-linux:
 	scripts/build_linux.sh
 
 # Everything for a release: all archives, one checksums file and the Homebrew cask.
-dist: dist-mac dist-windows dist-linux
+dist: dist-mac dist-windows dist-windows-installer dist-linux
 	cd $(DIST) && shasum -a 256 Zygos-macOS-arm64.zip Zygos-macOS-x64.zip \
-		Zygos-windows-x64.zip Zygos-windows-arm64.zip Zygos-linux-x64.tar.gz Zygos-linux-arm64.tar.gz > checksums.txt
+		Zygos-windows-x64.zip Zygos-windows-arm64.zip Zygos-windows-setup.exe Zygos-linux-x64.tar.gz Zygos-linux-arm64.tar.gz > checksums.txt
 	scripts/gen_cask.sh
+	scripts/gen_winget_manifest.sh
 
 # Non-breaking spaces, proper quotes and dashes in the website texts (brew install heptau/tap/typolima, version 1.4.0 or newer).
 # Typolima 1.4.0+ fixes the dictionaries of docs/lang/*.js directly; scripts/typolima.py drives it and syncs index.html. Idempotent.

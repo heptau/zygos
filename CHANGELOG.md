@@ -4,6 +4,9 @@ All notable changes to Zygos are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- Windows installer `Zygos-windows-setup.exe` (NSIS, x64 and arm64 in one file, unsigned) in every release, and the winget manifests for it (`scripts/gen_winget_manifest.sh`, package id `heptau.Zygos`). `make release` opens the winget-pkgs version-bump PR once the package exists there; the first version has to be submitted by hand.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added

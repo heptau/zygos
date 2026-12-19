@@ -6,3 +6,5 @@
 *.test
 /build/release-notes.md
 /build/linux-out-*/
+/build/windows/installer/wails_tools.nsh
+/build/windows/installer/tmp/
